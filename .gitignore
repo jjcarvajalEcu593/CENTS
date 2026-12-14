@@ -1,0 +1,21 @@
+# Empaquetado Buildozer / Android
+.buildozer/
+bin/
+
+# Cachés y compilados de Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Bases de datos y logs locales
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.kivy/logs/
+
+# Entornos virtuales y variables de entorno
+.venv/
+venv/
+.env
