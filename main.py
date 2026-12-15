@@ -16,7 +16,7 @@ RUTA_FRONTEND = os.path.join(RAIZ_PROYECTO, "CENTS_FrontEnd")
 RUTA_BACKEND = os.path.join(RAIZ_PROYECTO, "CENTS_BackEnd")
 
 for ruta in (RUTA_FRONTEND, RUTA_BACKEND):
-    if ruta not in sys.path:
+    if os.path.isdir(ruta) and ruta not in sys.path:
         sys.path.insert(0, ruta)
 
 
@@ -40,7 +40,6 @@ def _configurar_bd_android(app_kivy) -> None:
     os.makedirs(directorio_datos, exist_ok=True)
     ruta_bd = os.path.join(directorio_datos, "cents.db")
     os.environ["CENTS_DB_PATH"] = ruta_bd
-
 
 def _iniciar_backend_embebido():
     """Levanta Flask en un hilo daemon usando puerto dinámico asignado por el SO."""
@@ -69,7 +68,6 @@ def _iniciar_backend_embebido():
 def main() -> None:
     from principal import AplicacionCents
 
-    # Instanciar primero la app Kivy para leer `app_kivy.user_data_dir` en Android
     app_kivy = AplicacionCents()
     _configurar_bd_android(app_kivy)
 
@@ -77,8 +75,11 @@ def main() -> None:
     try:
         app_kivy.run()
     finally:
-        servidor.shutdown()
+        if servidor is not None:
+            servidor.shutdown()
+            servidor.server_close()
 
 
 if __name__ == "__main__":
     main()
+
