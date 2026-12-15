@@ -61,7 +61,7 @@ jobs:
 
       - name: Install Buildozer and Cython
         run: |
-          python -m pip install "pip<24.1" wheel setuptools
+          python -m pip install "pip==24.0" "setuptools<70" wheel
           pip install buildozer "cython<3"
 
       - name: Construir APK con Buildozer
