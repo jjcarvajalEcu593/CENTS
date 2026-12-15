@@ -36,10 +36,15 @@ def _configurar_bd_android(app_kivy) -> None:
     if not _es_entorno_android():
         return
 
-    directorio_datos = getattr(app_kivy, "user_data_dir", None) or os.environ.get("ANDROID_PRIVATE") or os.path.expanduser("~")
+    directorio_datos = (
+        getattr(app_kivy, "user_data_dir", None)
+        or os.environ.get("ANDROID_PRIVATE")
+        or os.path.expanduser("~")
+    )
     os.makedirs(directorio_datos, exist_ok=True)
     ruta_bd = os.path.join(directorio_datos, "cents.db")
     os.environ["CENTS_DB_PATH"] = ruta_bd
+
 
 def _iniciar_backend_embebido():
     """Levanta Flask en un hilo daemon usando puerto dinámico asignado por el SO."""
@@ -82,4 +87,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
