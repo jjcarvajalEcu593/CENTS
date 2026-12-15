@@ -13,7 +13,7 @@ source.exclude_dirs = tests, bin, .git, .github, .venv, venv, __pycache__
 version = 1.0.0
 
 # Dependencias combinadas de CENTS_FrontEnd y CENTS_BackEnd
-requirements = python3,kivy==2.3.1,kivymd==1.2.0,pillow,flask,werkzeug,jinja2,itsdangerous,click,blinker,markupsafe,sqlite3
+requirements = python3,kivy==2.3.1,kivymd==1.2.0,pillow,flask,werkzeug,jinja2,itsdangerous,click,blinker,markupsafe
 
 # Orientación y pantalla
 orientation = all
@@ -29,7 +29,6 @@ android.manifest.application_arguments = android:usesCleartextTraffic="true"
 android.api = 33
 android.minapi = 21
 android.ndk = 25b
-android.build_tools = 33.0.2
 android.archs = arm64-v8a, armeabi-v7a
 android.accept_sdk_license = True
 
