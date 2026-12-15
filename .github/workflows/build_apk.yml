@@ -20,10 +20,10 @@ jobs:
             .buildozer
             ~/.buildozer
             ~/android-sdk
-          key: ${{ runner.os }}-v10-cents-api33-${{ hashFiles('buildozer.spec') }}
+          key: ${{ runner.os }}-v11-cents-api33-${{ hashFiles('buildozer.spec') }}
           restore-keys: |
-            ${{ runner.os }}-v10-cents-api33-
-            ${{ runner.os }}-v10-
+            ${{ runner.os }}-v11-cents-api33-
+            ${{ runner.os }}-v11-
 
       - name: Set up Python
         uses: actions/setup-python@v5
