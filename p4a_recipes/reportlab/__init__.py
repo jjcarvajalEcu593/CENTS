@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 from pythonforandroid.recipe import PythonRecipe
@@ -13,7 +14,7 @@ class ReportlabRecipe(PythonRecipe):
 
     def unpack(self, arch):
         build_dir = self.get_build_dir(arch)
-        self.ctx.ensure_dir_exists(build_dir)
+        os.makedirs(build_dir, exist_ok=True)
         # Descarga y extrae reportlab desde PyPI usando pip
         subprocess.check_call([
             sys.executable, "-m", "pip", "download",
