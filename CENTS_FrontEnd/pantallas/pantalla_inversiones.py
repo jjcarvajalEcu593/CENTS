@@ -11,6 +11,8 @@ from kivy.uix.scrollview import ScrollView
 from kivy.uix.label import Label
 from kivy.uix.button import Button
 from kivy.graphics import Color, RoundedRectangle, Line
+from kivy.core.window import Window
+from kivy.metrics import dp
 from tema import tema
 from estado_app import estado
 from iconos import con_icono
@@ -66,7 +68,7 @@ class VistaInversiones(ScrollView):
         contenedor.bind(minimum_height=contenedor.setter('height'))
         
         # 1. Barra de Filtros y Exportar
-        barra_filtros = BoxLayout(orientation="horizontal", spacing=10, size_hint_y=None, height=38)
+        self.barra_filtros = barra_filtros = BoxLayout(orientation="horizontal", spacing=dp(8), size_hint_y=None, height=dp(40))
         
         self.in_buscar = EntradaTexto(text="", hint_text="Buscar inversión o descripción...", size_hint_x=0.35)
         self.in_buscar.bind(text=self._al_buscar)
@@ -101,7 +103,7 @@ class VistaInversiones(ScrollView):
         self.tarjeta_fija = TarjetaBase(orientation="vertical", padding=[20, 16, 20, 16], spacing=12, size_hint_y=None)
         self.tarjeta_fija.bind(minimum_height=self.tarjeta_fija.setter('height'))
         
-        fila_rf = BoxLayout(orientation="horizontal", spacing=12, size_hint_y=None, height=32)
+        fila_rf = BoxLayout(orientation="horizontal", spacing=dp(12), size_hint_y=None, height=dp(36))
         self.lbl_rf = Label(text="[b]Todas las transacciones de Renta Fija[/b]", markup=True, font_size="15sp", color=tema.texto_principal, halign="left")
         self.lbl_rf.bind(size=self.lbl_rf.setter('text_size'))
         fila_rf.add_widget(self.lbl_rf)
@@ -116,7 +118,7 @@ class VistaInversiones(ScrollView):
         fila_rf.add_widget(self.btn_agregar_rf)
         self.tarjeta_fija.add_widget(fila_rf)
         
-        self.enc_f = BoxLayout(orientation="horizontal", size_hint_y=None, height=34, padding=[12, 0, 12, 0])
+        self.enc_f = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(34), padding=[dp(8), 0, dp(8), 0])
         with self.enc_f.canvas.before:
             Color(*tema.fondo_sutil)
             RoundedRectangle(pos=self.enc_f.pos, size=self.enc_f.size, radius=[6])
@@ -196,6 +198,19 @@ class VistaInversiones(ScrollView):
         
         contenedor.add_widget(self.tarjeta_var)
         self.add_widget(contenedor)
+        Window.bind(size=self._actualizar_responsive)
+        self._actualizar_responsive()
+
+    def _actualizar_responsive(self, *args):
+        es_movil = Window.width < dp(700)
+        if es_movil:
+            self.barra_filtros.orientation = "vertical"
+            self.barra_filtros.height = dp(220)
+            self.in_buscar.size_hint_x = 1
+        else:
+            self.barra_filtros.orientation = "horizontal"
+            self.barra_filtros.height = dp(40)
+            self.in_buscar.size_hint_x = 0.35
         
     def _crear_celda_enc(self, texto, size_hint_x=0.2, alineacion="left"):
         lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_x=size_hint_x, halign=alineacion)

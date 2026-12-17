@@ -179,13 +179,13 @@ class MenuLateral(BoxLayout):
         self.tarjeta_consejo = BoxLayout(
             orientation="vertical",
             size_hint_y=None,
-            height=142,
-            padding=[14, 12, 14, 12],
-            spacing=6
+            height=dp(156),
+            padding=[dp(14), dp(12), dp(14), dp(12)],
+            spacing=dp(6)
         )
         self.tarjeta_consejo.bind(pos=lambda w, *a: self._redibujar_tarjeta_consejo(w), size=lambda w, *a: self._redibujar_tarjeta_consejo(w))
         
-        fila_tit_c = BoxLayout(orientation="horizontal", spacing=6, size_hint_y=None, height=22)
+        fila_tit_c = BoxLayout(orientation="horizontal", spacing=dp(6), size_hint_y=None, height=dp(24))
         self.ico_consejo = Label(
             text=md_icons.get("lightbulb-on-outline", "💡"),
             font_name="Icons",

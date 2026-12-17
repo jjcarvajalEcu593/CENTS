@@ -10,6 +10,8 @@ from kivy.uix.scrollview import ScrollView
 from kivy.uix.label import Label
 from kivy.uix.button import Button
 from kivy.graphics import Color, RoundedRectangle, Line
+from kivy.core.window import Window
+from kivy.metrics import dp
 from tema import tema
 from estado_app import estado
 from iconos import con_icono
@@ -97,7 +99,7 @@ class VistaPresupuestos(ScrollView):
         contenedor.add_widget(fila_acciones)
         
         # 2. Tres Tarjetas de Resumen
-        fila_kpi = GridLayout(cols=3, spacing=16, size_hint_y=None, height=115)
+        self.fila_kpi = fila_kpi = GridLayout(cols=3, spacing=dp(12), size_hint_y=None, height=dp(120))
         
         self.tarjeta_total = TarjetaMetrica(
             titulo="Presupuesto mensual total",
@@ -125,7 +127,7 @@ class VistaPresupuestos(ScrollView):
         self.lbl_sec1.bind(size=self.lbl_sec1.setter('text_size'))
         contenedor.add_widget(self.lbl_sec1)
         
-        self.cuadricula = GridLayout(cols=3, spacing=16, size_hint_y=None)
+        self.cuadricula = GridLayout(cols=3, spacing=dp(12), size_hint_y=None)
         self.cuadricula.bind(minimum_height=self.cuadricula.setter('height'))
         self._cargar_cuadricula()
         contenedor.add_widget(self.cuadricula)
@@ -146,6 +148,19 @@ class VistaPresupuestos(ScrollView):
         contenedor.add_widget(self.tarjeta_cat)
         
         self.add_widget(contenedor)
+        Window.bind(size=self._actualizar_responsive)
+        self._actualizar_responsive()
+
+    def _actualizar_responsive(self, *args):
+        es_movil = Window.width < dp(700)
+        if es_movil:
+            self.fila_kpi.cols = 1
+            self.fila_kpi.height = dp(350)
+            self.cuadricula.cols = 1
+        else:
+            self.fila_kpi.cols = 3
+            self.fila_kpi.height = dp(120)
+            self.cuadricula.cols = 3
         
     def _cargar_cuadricula(self):
         self.cuadricula.clear_widgets()
@@ -177,7 +192,7 @@ class VistaPresupuestos(ScrollView):
                 estado=p["estado"],
                 color=p["color"],
                 size_hint_y=None,
-                height=130
+                height=dp(135)
             )
             self.cuadricula.add_widget(tarjeta)
             

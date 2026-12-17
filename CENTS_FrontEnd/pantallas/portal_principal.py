@@ -6,6 +6,7 @@ y el conmutador de pantallas y modales.
 
 from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.floatlayout import FloatLayout
 from kivy.graphics import Color, Rectangle
 from kivy.animation import Animation
 from kivy.core.window import Window
@@ -36,21 +37,15 @@ class PantallaPortalPrincipal(Screen):
         self._construir_ui()
         
     def _construir_ui(self):
-        self.raiz = BoxLayout(orientation="horizontal")
+        self.raiz = FloatLayout()
         with self.raiz.canvas.before:
             Color(*tema.fondo_app)
             Rectangle(pos=self.raiz.pos, size=self.raiz.size)
         self.raiz.bind(pos=lambda w, *a: self._redibujar_raiz(w), size=lambda w, *a: self._redibujar_raiz(w))
         tema.enlazar_modo(self.al_cambiar_modo_global)
         
-        # 1. Barra Lateral Izquierda
-        self.barra_lateral = MenuLateral()
-        self.barra_lateral.al_navegar = self.navegar_a
-        self.barra_lateral.al_mostrar_consejos = self.mostrar_dialogo_consejos
-        self.raiz.add_widget(self.barra_lateral)
-        
-        # 2. Panel Derecho (Barra Superior + Contenido)
-        panel_derecho = BoxLayout(orientation="vertical")
+        # 1. Panel Derecho (Barra Superior + Contenido)
+        self.panel_derecho = panel_derecho = BoxLayout(orientation="vertical", size_hint=(1, 1))
         
         self.barra_superior = BarraSuperior()
         self.barra_superior.al_alternar_menu = self.alternar_menu_lateral
@@ -61,8 +56,13 @@ class PantallaPortalPrincipal(Screen):
         # Contenedor de la vista activa
         self.contenedor_vistas = BoxLayout(orientation="vertical")
         panel_derecho.add_widget(self.contenedor_vistas)
-        
         self.raiz.add_widget(panel_derecho)
+
+        # 2. Barra Lateral Izquierda (flotante en móvil, fija en escritorio)
+        self.barra_lateral = MenuLateral()
+        self.barra_lateral.al_navegar = self.navegar_a
+        self.barra_lateral.al_mostrar_consejos = self.mostrar_dialogo_consejos
+        self.raiz.add_widget(self.barra_lateral)
         self.add_widget(self.raiz)
         self._ancho_barra_lateral = self.barra_lateral.width
         Window.bind(size=self._actualizar_responsive)
@@ -228,18 +228,29 @@ class PantallaPortalPrincipal(Screen):
         mostrar_aviso("Sesión cerrada", "info")
 
     def alternar_menu_lateral(self):
-        abierto = self.barra_lateral.width > dp(10)
-        destino_ancho = 0 if abierto else (self._ancho_barra_lateral or dp(240))
-        destino_opacidad = 0 if abierto else 1
-        Animation(width=destino_ancho, opacity=destino_opacidad, duration=0.18, t="out_quad").start(self.barra_lateral)
+        ancho = self._ancho_barra_lateral or dp(250)
+        abierto = self.barra_lateral.x >= -dp(10) and self.barra_lateral.opacity > 0.5
+        if abierto:
+            Animation(x=-ancho, opacity=0, duration=0.18, t="out_quad").start(self.barra_lateral)
+        else:
+            self.barra_lateral.width = ancho
+            Animation(x=0, opacity=1, duration=0.18, t="out_quad").start(self.barra_lateral)
         self.barra_superior.actualizar_icono_menu(not abierto)
 
     def _actualizar_responsive(self, *args):
         es_movil = Window.width < dp(700)
+        ancho = self._ancho_barra_lateral or dp(250)
         if es_movil:
-            self.barra_lateral.width = 0
+            self.panel_derecho.pos = (0, 0)
+            self.panel_derecho.size_hint = (1, 1)
+            self.barra_lateral.width = ancho
+            self.barra_lateral.x = -ancho
             self.barra_lateral.opacity = 0
             self.barra_superior.actualizar_icono_menu(False)
         else:
-            self.barra_lateral.width = self._ancho_barra_lateral or dp(240)
+            self.barra_lateral.width = ancho
+            self.barra_lateral.x = 0
             self.barra_lateral.opacity = 1
+            self.panel_derecho.x = ancho
+            self.panel_derecho.size_hint = (None, 1)
+            self.panel_derecho.width = max(dp(300), Window.width - ancho)

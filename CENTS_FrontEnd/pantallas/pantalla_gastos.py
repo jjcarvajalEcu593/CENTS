@@ -11,6 +11,8 @@ from kivy.uix.scrollview import ScrollView
 from kivy.uix.label import Label
 from kivy.uix.button import Button
 from kivy.graphics import Color, RoundedRectangle, Line
+from kivy.core.window import Window
+from kivy.metrics import dp
 from kivymd.icon_definitions import md_icons
 from tema import tema
 from estado_app import estado, METODOS_GASTO
@@ -51,7 +53,7 @@ class VistaGastos(ScrollView):
         contenedor.bind(minimum_height=contenedor.setter('height'))
         
         # 1. Encabezado con Botón de Exportar
-        fila_acciones = BoxLayout(orientation="horizontal", size_hint_y=None, height=38)
+        fila_acciones = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(40))
         self.lbl_info = Label(text="Historial completo de tus movimientos.", font_size="13sp", color=tema.texto_secundario, halign="left")
         self.lbl_info.bind(size=self.lbl_info.setter('text_size'))
         fila_acciones.add_widget(self.lbl_info)
@@ -77,7 +79,7 @@ class VistaGastos(ScrollView):
         self.tarjeta = TarjetaBase(orientation="vertical", padding=[20, 20, 20, 20], spacing=16, size_hint_y=None)
         self.tarjeta.bind(minimum_height=self.tarjeta.setter('height'))
         
-        fila_t = BoxLayout(orientation="horizontal", size_hint_y=None, height=28)
+        fila_t = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(30))
         self.lbl_t = Label(text="[b]Todas las transacciones[/b]", markup=True, font_size="16sp", color=tema.texto_principal, halign="left")
         self.lbl_t.bind(size=self.lbl_t.setter('text_size'))
         fila_t.add_widget(self.lbl_t)
@@ -88,7 +90,7 @@ class VistaGastos(ScrollView):
         self.tarjeta.add_widget(fila_t)
         
         # Barra de filtros
-        filtros = BoxLayout(orientation="horizontal", spacing=10, size_hint_y=None, height=40)
+        self.filtros = filtros = BoxLayout(orientation="horizontal", spacing=dp(8), size_hint_y=None, height=dp(42))
         
         self.in_buscar = EntradaTexto(text="", hint_text="Buscar gasto o descripción...", size_hint_x=0.42)
         self.in_buscar.bind(text=self._al_buscar)
@@ -121,7 +123,7 @@ class VistaGastos(ScrollView):
         self.tarjeta.add_widget(filtros)
         
         # Encabezado de Columnas
-        self.enc = BoxLayout(orientation="horizontal", size_hint_y=None, height=36, padding=[12, 0, 12, 0])
+        self.enc = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(36), padding=[dp(8), 0, dp(8), 0])
         self.enc.bind(pos=lambda w, *a: self._redibujar_enc(w), size=lambda w, *a: self._redibujar_enc(w))
         
         self.celdas_enc = [
@@ -149,6 +151,19 @@ class VistaGastos(ScrollView):
         self.tarjeta.add_widget(self.paginacion)
         contenedor.add_widget(self.tarjeta)
         self.add_widget(contenedor)
+        Window.bind(size=self._actualizar_responsive)
+        self._actualizar_responsive()
+
+    def _actualizar_responsive(self, *args):
+        es_movil = Window.width < dp(700)
+        if es_movil:
+            self.filtros.orientation = "vertical"
+            self.filtros.height = dp(185)
+            self.in_buscar.size_hint_x = 1
+        else:
+            self.filtros.orientation = "horizontal"
+            self.filtros.height = dp(42)
+            self.in_buscar.size_hint_x = 0.42
         
     def _crear_celda_enc(self, texto, size_hint_x=0.2, alineacion="left"):
         lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_x=size_hint_x, halign=alineacion)

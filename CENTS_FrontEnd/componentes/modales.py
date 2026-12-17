@@ -13,6 +13,8 @@ if _dir_raiz not in sys.path:
     sys.path.insert(0, _dir_raiz)
 
 from kivy.uix.modalview import ModalView
+from kivy.core.window import Window
+from kivy.metrics import dp
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.button import Button
@@ -38,8 +40,8 @@ class ModalConsejos(ModalView):
     """Ventana modal de Consejos Financieros y recomendaciones prácticas."""
     def __init__(self, **kwargs):
         super().__init__(
-            size_hint=(None, None),
-            size=(540, 570),
+            size_hint=(0.92, None),
+            height=min(Window.height * 0.82, dp(570)),
             auto_dismiss=True,
             background_color=[0, 0, 0, 0.55],
             **kwargs
@@ -47,7 +49,7 @@ class ModalConsejos(ModalView):
         self._construir_ui()
         
     def _construir_ui(self):
-        tarjeta = BoxLayout(orientation="vertical", padding=[28, 24, 28, 24], spacing=16)
+        tarjeta = BoxLayout(orientation="vertical", padding=[dp(18), dp(18), dp(18), dp(18)], spacing=dp(12))
         with tarjeta.canvas.before:
             Color(*tema.fondo_tarjeta)
             RoundedRectangle(pos=tarjeta.pos, size=tarjeta.size, radius=[16])

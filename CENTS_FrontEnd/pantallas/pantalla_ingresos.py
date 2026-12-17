@@ -11,6 +11,8 @@ from kivy.uix.scrollview import ScrollView
 from kivy.uix.label import Label
 from kivy.uix.button import Button
 from kivy.graphics import Color, RoundedRectangle, Line
+from kivy.core.window import Window
+from kivy.metrics import dp
 from tema import tema
 from estado_app import estado, CATEGORIAS_INGRESO, METODOS_INGRESO
 from iconos import con_icono, texto_variacion, texto_ahorro
@@ -50,7 +52,7 @@ class VistaIngresos(ScrollView):
         contenedor.bind(minimum_height=contenedor.setter('height'))
         
         # 1. Tres tarjetas métricas KPI
-        fila_kpi = GridLayout(cols=3, spacing=16, size_hint_y=None, height=115)
+        self.fila_kpi = fila_kpi = GridLayout(cols=3, spacing=dp(12), size_hint_y=None, height=dp(120))
         
         self.tarjeta1 = TarjetaMetrica(
             titulo="Total Ingresado",
@@ -79,12 +81,12 @@ class VistaIngresos(ScrollView):
         self.tarjeta = TarjetaBase(orientation="vertical", padding=[20, 20, 20, 20], spacing=16, size_hint_y=None)
         self.tarjeta.bind(minimum_height=self.tarjeta.setter('height'))
         
-        self.lbl_t = Label(text="[b]Todas las transacciones de Ingresos[/b]", markup=True, font_size="16sp", color=tema.texto_principal, size_hint_y=None, height=28, halign="left")
+        self.lbl_t = Label(text="[b]Todas las transacciones de Ingresos[/b]", markup=True, font_size="16sp", color=tema.texto_principal, size_hint_y=None, height=dp(28), halign="left")
         self.lbl_t.bind(size=self.lbl_t.setter('text_size'))
         self.tarjeta.add_widget(self.lbl_t)
         
         # Fila de filtros
-        filtros = BoxLayout(orientation="horizontal", spacing=10, size_hint_y=None, height=38)
+        self.filtros = filtros = BoxLayout(orientation="horizontal", spacing=dp(8), size_hint_y=None, height=dp(40))
         
         self.in_buscar = EntradaTexto(text="", hint_text="Buscar ingreso o descripción...", size_hint_x=0.45)
         self.in_buscar.bind(text=self._al_buscar)
@@ -108,19 +110,19 @@ class VistaIngresos(ScrollView):
         self.tarjeta.add_widget(filtros)
         
         # Encabezado de Columnas
-        self.enc = BoxLayout(orientation="horizontal", size_hint_y=None, height=36, padding=[12, 0, 12, 0])
+        self.enc = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(36), padding=[dp(8), 0, dp(8), 0])
         with self.enc.canvas.before:
             Color(*tema.fondo_sutil)
             RoundedRectangle(pos=self.enc.pos, size=self.enc.size, radius=[6])
         self.enc.bind(pos=lambda w, *a: self._redibujar_enc(w), size=lambda w, *a: self._redibujar_enc(w))
         
         self.celdas_enc = [
-            self._crear_celda_enc("FECHA", size_hint_x=0.15),
-            self._crear_celda_enc("DESCRIPCIÓN", size_hint_x=0.32),
-            self._crear_celda_enc("CATEGORÍA", size_hint_x=0.18),
-            self._crear_celda_enc("MÉTODO", size_hint_x=0.15),
-            self._crear_celda_enc("MONTO", size_hint_x=0.12, alineacion="right"),
-            self._crear_celda_enc("ACCIONES", size_hint_x=0.08, alineacion="center")
+            self._crear_celda_enc("FECHA", size_hint_x=0.13),
+            self._crear_celda_enc("DESCRIPCIÓN", size_hint_x=0.27),
+            self._crear_celda_enc("CATEGORÍA", size_hint_x=0.16),
+            self._crear_celda_enc("MÉTODO", size_hint_x=0.14),
+            self._crear_celda_enc("MONTO", size_hint_x=0.17, alineacion="right"),
+            self._crear_celda_enc("ACCIONES", size_hint_x=0.13, alineacion="center")
         ]
         for c in self.celdas_enc:
             self.enc.add_widget(c)
@@ -138,9 +140,24 @@ class VistaIngresos(ScrollView):
         self.tarjeta.add_widget(self.paginacion)
         contenedor.add_widget(self.tarjeta)
         self.add_widget(contenedor)
+        Window.bind(size=self._actualizar_responsive)
+        self._actualizar_responsive()
+
+    def _actualizar_responsive(self, *args):
+        es_movil = Window.width < dp(700)
+        if es_movil:
+            self.fila_kpi.cols = 2
+            self.fila_kpi.height = dp(245)
+            self.filtros.orientation = "vertical"
+            self.filtros.height = dp(170)
+        else:
+            self.fila_kpi.cols = 3
+            self.fila_kpi.height = dp(120)
+            self.filtros.orientation = "horizontal"
+            self.filtros.height = dp(40)
         
     def _crear_celda_enc(self, texto, size_hint_x=0.2, alineacion="left"):
-        lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_x=size_hint_x, halign=alineacion)
+        lbl = Label(text=texto, font_size="8.5sp", bold=True, color=tema.texto_atenuado, size_hint_x=size_hint_x, halign=alineacion, shorten=True, shorten_from="right")
         lbl.bind(size=lbl.setter('text_size'))
         tema.bind(texto_atenuado=lambda *a, l=lbl: setattr(l, 'color', tema.texto_atenuado))
         return lbl

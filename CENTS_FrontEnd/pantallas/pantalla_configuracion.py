@@ -12,6 +12,8 @@ from kivy.uix.button import Button
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.graphics import Color, RoundedRectangle, Line
 from kivy.properties import BooleanProperty
+from kivy.core.window import Window
+from kivy.metrics import dp
 from tema import tema
 from estado_app import estado
 from iconos import con_icono, glifo
@@ -125,16 +127,16 @@ class VistaConfiguracion(ScrollView):
         self._construir_ui()
         
     def _construir_ui(self):
-        raiz = BoxLayout(
+        self.raiz_cfg = raiz = BoxLayout(
             orientation="horizontal",
-            spacing=20,
-            padding=[24, 20, 24, 24],
+            spacing=dp(16),
+            padding=[dp(16), dp(16), dp(16), dp(16)],
             size_hint_y=None
         )
         raiz.bind(minimum_height=raiz.setter('height'))
         
         # 1. Pestañas de subnavegación izquierda
-        tarjeta_sub = TarjetaBase(orientation="vertical", padding=[12, 12, 12, 12], spacing=4, size_hint=(None, None), width=230, pos_hint={"top": 1})
+        self.tarjeta_sub = tarjeta_sub = TarjetaBase(orientation="vertical", padding=[dp(12), dp(12), dp(12), dp(12)], spacing=dp(4), size_hint=(None, None), width=dp(230), pos_hint={"top": 1})
         tarjeta_sub.bind(minimum_height=tarjeta_sub.setter('height'))
         
         pestanas = [
@@ -184,7 +186,7 @@ class VistaConfiguracion(ScrollView):
         self.tarjeta1.add_widget(fila_foto)
         
         # Nombre completo y correo (solo se visualizan)
-        fila_campos = BoxLayout(orientation="horizontal", spacing=16, size_hint_y=None, height=64)
+        self.fila_campos = fila_campos = BoxLayout(orientation="horizontal", spacing=dp(16), size_hint_y=None, height=dp(66))
         u = estado.usuario_actual
         col_nc = BoxLayout(orientation="vertical", spacing=4)
         col_nc.add_widget(self._crear_etiqueta("NOMBRE COMPLETO"))
@@ -253,7 +255,7 @@ class VistaConfiguracion(ScrollView):
         contenido_der.add_widget(self.tarjeta2)
         
         # Botón Guardar
-        self.btn_guardar = BotonPrimario(text="Guardar cambios", size_hint=(None, None), size=(160, 44))
+        self.btn_guardar = BotonPrimario(text="Guardar cambios", size_hint=(1, None), height=dp(46))
         self.btn_guardar.bind(on_release=lambda *a: self.guardar())
         contenido_der.add_widget(self.btn_guardar)
         
@@ -268,6 +270,22 @@ class VistaConfiguracion(ScrollView):
         self.zona_der.add_widget(contenido_der)
         raiz.add_widget(self.zona_der)
         self.add_widget(raiz)
+        Window.bind(size=self._actualizar_responsive)
+        self._actualizar_responsive()
+
+    def _actualizar_responsive(self, *args):
+        es_movil = Window.width < dp(700)
+        if es_movil:
+            self.raiz_cfg.orientation = "vertical"
+            self.tarjeta_sub.size_hint_x = 1
+            self.fila_campos.orientation = "vertical"
+            self.fila_campos.height = dp(138)
+        else:
+            self.raiz_cfg.orientation = "horizontal"
+            self.tarjeta_sub.size_hint_x = None
+            self.tarjeta_sub.width = dp(230)
+            self.fila_campos.orientation = "horizontal"
+            self.fila_campos.height = dp(66)
         
     def _crear_etiqueta(self, texto):
         lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_y=None, height=18, halign="left")

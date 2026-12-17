@@ -140,10 +140,10 @@ class VistaInicio(ScrollView):
         self.enc_col.bind(pos=lambda w, *a: self._redibujar_enc_col(w), size=lambda w, *a: self._redibujar_enc_col(w))
         
         self.celdas_enc = [
-            self._crear_celda_enc("DESCRIPCIÓN", size_hint_x=0.4),
-            self._crear_celda_enc("CATEGORÍA", size_hint_x=0.25),
-            self._crear_celda_enc("FECHA", size_hint_x=0.2),
-            self._crear_celda_enc("MONTO", size_hint_x=0.15, alineacion="right")
+            self._crear_celda_enc("DESCRIPCIÓN", size_hint_x=0.34),
+            self._crear_celda_enc("CATEGORÍA", size_hint_x=0.22),
+            self._crear_celda_enc("FECHA", size_hint_x=0.22),
+            self._crear_celda_enc("MONTO", size_hint_x=0.22, alineacion="right")
         ]
         for c in self.celdas_enc:
             self.enc_col.add_widget(c)
@@ -174,7 +174,7 @@ class VistaInicio(ScrollView):
             self.fila_graficos.height = dp(270)
         
     def _crear_celda_enc(self, texto, size_hint_x=0.25, alineacion="left"):
-        lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_x=size_hint_x, halign=alineacion)
+        lbl = Label(text=texto, font_size="10sp", bold=True, color=tema.texto_atenuado, size_hint_x=size_hint_x, halign=alineacion, shorten=True, shorten_from="right")
         lbl.bind(size=lbl.setter('text_size'))
         tema.bind(texto_atenuado=lambda *a, l=lbl: setattr(l, 'color', tema.texto_atenuado))
         return lbl
