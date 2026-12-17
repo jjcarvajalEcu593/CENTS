@@ -15,8 +15,7 @@ requirements = python3,kivy==2.3.1,kivymd==1.2.0,pillow,flask,werkzeug,jinja2,it
 orientation = all
 fullscreen = 0
 
-android.permissions = INTERNET,WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE,READ_MEDIA_IMAGES
-android.manifest.application_arguments = android:usesCleartextTraffic="true"
+android.permissions = INTERNET,WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
 
 android.api = 33
 android.minapi = 21
