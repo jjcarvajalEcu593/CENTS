@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - pruebas
+      - prueba2
   workflow_dispatch:
 
 jobs:
@@ -68,6 +69,13 @@ jobs:
 
       - name: Build Android Debug APK
         run: |
+          mkdir -p "$HOME/.buildozer/android/platform/android-sdk"
+          ln -sfn "$ANDROID_HOME/build-tools" "$HOME/.buildozer/android/platform/android-sdk/build-tools"
+          ln -sfn "$ANDROID_HOME/platform-tools" "$HOME/.buildozer/android/platform/android-sdk/platform-tools"
+          ln -sfn "$ANDROID_HOME/platforms" "$HOME/.buildozer/android/platform/android-sdk/platforms"
+          ln -sfn "$ANDROID_HOME/cmdline-tools/latest" "$HOME/.buildozer/android/platform/android-sdk/tools"
+          export ANDROIDSDK="$ANDROID_HOME"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
           buildozer -v android debug
 
       - name: Upload APK artifact
