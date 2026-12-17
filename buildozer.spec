@@ -18,7 +18,7 @@ requirements = python3==3.11.5,kivy==2.3.1,kivymd==1.2.0,pillow==10.4.0,flask==3
 p4a.local_recipes = ./p4a_recipes
 
 # Orientación y pantalla
-orientation = all
+orientation = portrait, landscape
 fullscreen = 0
 
 # Permisos Android
