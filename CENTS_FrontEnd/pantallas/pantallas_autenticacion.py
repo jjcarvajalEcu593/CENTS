@@ -13,6 +13,8 @@ from kivy.uix.label import Label
 from kivy.uix.widget import Widget
 from kivy.uix.checkbox import CheckBox
 from kivy.graphics import Color, Rectangle, RoundedRectangle, Ellipse
+from kivy.core.window import Window
+from kivy.metrics import dp
 from tema import tema
 import re
 import sesion
@@ -151,13 +153,14 @@ class PantallaLogin(Screen):
         
     def _construir_ui(self):
         raiz = BoxLayout(orientation="horizontal")
-        raiz.add_widget(BannerMarca())
+        self.banner = BannerMarca()
+        raiz.add_widget(self.banner)
         
-        panel_der = BoxLayout(
+        self.panel_der = panel_der = BoxLayout(
             orientation="vertical",
             size_hint=(0.58, 1),
-            padding=[64, 48, 64, 48],
-            spacing=16
+            padding=[dp(64), dp(48), dp(64), dp(48)],
+            spacing=dp(16)
         )
         with panel_der.canvas.before:
             Color(*tema.fondo_tarjeta)
@@ -167,7 +170,7 @@ class PantallaLogin(Screen):
         
         panel_der.add_widget(Widget(size_hint_y=0.15))
         
-        encabezado = BoxLayout(orientation="vertical", spacing=4, size_hint_y=None, height=60)
+        encabezado = BoxLayout(orientation="vertical", spacing=dp(4), size_hint_y=None, height=dp(64))
         lbl_t = Label(text="[b]Bienvenido de nuevo[/b]", markup=True, font_size="26sp", color=tema.texto_principal, halign="left")
         lbl_t.bind(size=lbl_t.setter('text_size'))
         lbl_sub = Label(text="Ingresa a tu cuenta para continuar.", font_size="14sp", color=tema.texto_secundario, halign="left")
@@ -176,7 +179,7 @@ class PantallaLogin(Screen):
         encabezado.add_widget(lbl_sub)
         panel_der.add_widget(encabezado)
         
-        formulario = BoxLayout(orientation="vertical", spacing=14, size_hint_y=None, height=260)
+        formulario = BoxLayout(orientation="vertical", spacing=dp(14), size_hint_y=None, height=dp(280))
         
         formulario.add_widget(self._crear_etiqueta("CORREO ELECTRÓNICO"))
         self.in_correo = EntradaTexto(hint_text="nombre@gmail.com")
@@ -187,7 +190,7 @@ class PantallaLogin(Screen):
         self.in_clave.bind(on_text_validate=lambda *a: self.iniciar_sesion())
         formulario.add_widget(self.in_clave)
         
-        btn_iniciar = self.btn_iniciar = BotonPrimario(text="Iniciar sesión", size_hint_y=None, height=44)
+        btn_iniciar = self.btn_iniciar = BotonPrimario(text="Iniciar sesión", size_hint_y=None, height=dp(44))
         btn_iniciar.bind(on_release=lambda *a: self.iniciar_sesion())
         formulario.add_widget(btn_iniciar)
         
@@ -225,9 +228,26 @@ class PantallaLogin(Screen):
         panel_der.add_widget(Widget(size_hint_y=0.2))
         raiz.add_widget(panel_der)
         self.add_widget(raiz)
+        Window.bind(size=self._actualizar_responsive)
+        self._actualizar_responsive()
+
+    def _actualizar_responsive(self, *args):
+        es_movil = Window.width < dp(680)
+        if es_movil:
+            self.banner.size_hint_x = None
+            self.banner.width = 0
+            self.banner.opacity = 0
+            self.panel_der.size_hint_x = 1
+            self.panel_der.padding = [dp(24), dp(24), dp(24), dp(24)]
+        else:
+            self.banner.size_hint_x = 0.42
+            self.banner.opacity = 1
+            self.panel_der.size_hint_x = 0.58
+            self.panel_der.padding = [dp(64), dp(48), dp(64), dp(48)]
+        self.add_widget(raiz)
         
     def _crear_etiqueta(self, texto):
-        lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_y=None, height=18, halign="left")
+        lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_y=None, height=dp(22), halign="left")
         lbl.bind(size=lbl.setter('text_size'))
         return lbl
         
@@ -352,9 +372,26 @@ class PantallaRegistro(Screen):
         panel_der.add_widget(desplazable)
         raiz.add_widget(panel_der)
         self.add_widget(raiz)
+        Window.bind(size=self._actualizar_responsive)
+        self._actualizar_responsive()
+
+    def _actualizar_responsive(self, *args):
+        es_movil = Window.width < dp(680)
+        if es_movil:
+            self.banner.size_hint_x = None
+            self.banner.width = 0
+            self.banner.opacity = 0
+            self.panel_der.size_hint_x = 1
+            self.panel_der.padding = [dp(24), dp(24), dp(24), dp(24)]
+        else:
+            self.banner.size_hint_x = 0.42
+            self.banner.opacity = 1
+            self.panel_der.size_hint_x = 0.58
+            self.panel_der.padding = [dp(64), dp(48), dp(64), dp(48)]
+        self.add_widget(raiz)
         
     def _crear_etiqueta(self, texto):
-        lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_y=None, height=18, halign="left")
+        lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_y=None, height=dp(22), halign="left")
         lbl.bind(size=lbl.setter('text_size'))
         return lbl
         
@@ -397,13 +434,14 @@ class PantallaRecuperarContrasena(Screen):
         
     def _construir_ui(self):
         raiz = BoxLayout(orientation="horizontal")
-        raiz.add_widget(BannerMarca())
+        self.banner = BannerMarca()
+        raiz.add_widget(self.banner)
         
-        panel_der = BoxLayout(
+        self.panel_der = panel_der = BoxLayout(
             orientation="vertical",
             size_hint=(0.58, 1),
-            padding=[64, 48, 64, 48],
-            spacing=16
+            padding=[dp(64), dp(48), dp(64), dp(48)],
+            spacing=dp(16)
         )
         with panel_der.canvas.before:
             Color(*tema.fondo_tarjeta)
@@ -466,9 +504,26 @@ class PantallaRecuperarContrasena(Screen):
         panel_der.add_widget(Widget(size_hint_y=0.25))
         raiz.add_widget(panel_der)
         self.add_widget(raiz)
+        Window.bind(size=self._actualizar_responsive)
+        self._actualizar_responsive()
+
+    def _actualizar_responsive(self, *args):
+        es_movil = Window.width < dp(680)
+        if es_movil:
+            self.banner.size_hint_x = None
+            self.banner.width = 0
+            self.banner.opacity = 0
+            self.panel_der.size_hint_x = 1
+            self.panel_der.padding = [dp(24), dp(24), dp(24), dp(24)]
+        else:
+            self.banner.size_hint_x = 0.42
+            self.banner.opacity = 1
+            self.panel_der.size_hint_x = 0.58
+            self.panel_der.padding = [dp(64), dp(48), dp(64), dp(48)]
+        self.add_widget(raiz)
         
     def _crear_etiqueta(self, texto):
-        lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_y=None, height=18, halign="left")
+        lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_y=None, height=dp(22), halign="left")
         lbl.bind(size=lbl.setter('text_size'))
         return lbl
         

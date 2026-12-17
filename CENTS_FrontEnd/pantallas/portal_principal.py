@@ -7,6 +7,8 @@ y el conmutador de pantallas y modales.
 from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
 from kivy.graphics import Color, Rectangle
+from kivy.core.window import Window
+from kivy.metrics import dp
 from tema import tema
 from estado_app import estado
 from iconos import con_icono
@@ -60,6 +62,9 @@ class PantallaPortalPrincipal(Screen):
         
         self.raiz.add_widget(panel_derecho)
         self.add_widget(self.raiz)
+        self._ancho_barra_lateral = self.barra_lateral.width
+        Window.bind(size=self._actualizar_responsive)
+        self._actualizar_responsive()
         
         # Instanciar todas las vistas
         self._origen_clave = "perfil"  # a dónde volver después de cambiar la contraseña
@@ -219,3 +224,12 @@ class PantallaPortalPrincipal(Screen):
             pass
         self.manager.current = "login"
         mostrar_aviso("Sesión cerrada", "info")
+
+    def _actualizar_responsive(self, *args):
+        es_movil = Window.width < dp(700)
+        if es_movil:
+            self.barra_lateral.width = 0
+            self.barra_lateral.opacity = 0
+        else:
+            self.barra_lateral.width = self._ancho_barra_lateral or dp(220)
+            self.barra_lateral.opacity = 1

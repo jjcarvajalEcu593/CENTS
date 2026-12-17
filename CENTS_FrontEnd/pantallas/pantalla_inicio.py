@@ -9,6 +9,8 @@ from kivy.uix.label import Label
 from kivy.uix.button import Button
 from kivy.properties import ObjectProperty
 from kivy.graphics import Color, RoundedRectangle, Line
+from kivy.core.window import Window
+from kivy.metrics import dp
 from tema import tema
 from estado_app import estado
 from iconos import con_icono, texto_variacion
@@ -35,7 +37,7 @@ class VistaInicio(ScrollView):
         contenedor.bind(minimum_height=contenedor.setter('height'))
         
         # 1. Cuatro tarjetas métricas superiores (KPIs)
-        fila_kpi = GridLayout(cols=4, spacing=16, size_hint_y=None, height=115)
+        self.fila_kpi = fila_kpi = GridLayout(cols=4, spacing=dp(12), size_hint_y=None, height=dp(120))
         
         self.tarjeta1 = TarjetaMetrica(
             titulo="Total gastado",
@@ -66,11 +68,11 @@ class VistaInicio(ScrollView):
         contenedor.add_widget(fila_kpi)
         
         # 2. Fila de Gráficos (Dona y Barras de 6 Meses)
-        fila_graficos = GridLayout(cols=2, spacing=16, size_hint_y=None, height=270)
+        self.fila_graficos = fila_graficos = GridLayout(cols=2, spacing=dp(12), size_hint_y=None, height=dp(270))
         
         # Gráfico Izquierdo: Gastos por categoría
         self.tarjeta_dona = TarjetaBase(orientation="vertical", padding=[20, 16, 20, 16], spacing=10)
-        enc_d = BoxLayout(orientation="vertical", size_hint_y=None, height=40, spacing=2)
+        enc_d = BoxLayout(orientation="vertical", size_hint_y=None, height=dp(44), spacing=dp(2))
         self.lbl_dt = Label(text="[b]Gastos por categoría[/b]", markup=True, font_size="15sp", color=tema.texto_principal, halign="left")
         self.lbl_dt.bind(size=self.lbl_dt.setter('text_size'))
         self.lbl_dsub = Label(text="Distribución de tus consumos", font_size="12sp", color=tema.texto_atenuado, halign="left")
@@ -84,7 +86,7 @@ class VistaInicio(ScrollView):
         
         # Gráfico Derecho: Historial de gastos
         self.tarjeta_barras = TarjetaBase(orientation="vertical", padding=[20, 16, 20, 16], spacing=10)
-        enc_b = BoxLayout(orientation="vertical", size_hint_y=None, height=40, spacing=2)
+        enc_b = BoxLayout(orientation="vertical", size_hint_y=None, height=dp(44), spacing=dp(2))
         self.lbl_bt = Label(text="[b]Historial de gastos[/b]", markup=True, font_size="15sp", color=tema.texto_principal, halign="left")
         self.lbl_bt.bind(size=self.lbl_bt.setter('text_size'))
         self.lbl_bsub = Label(text="Comparativa de los últimos 6 meses", font_size="12sp", color=tema.texto_atenuado, halign="left")
@@ -96,7 +98,7 @@ class VistaInicio(ScrollView):
         self.grafico_barras = WidgetGraficoBarras(size_hint=(1, 1))
         self.tarjeta_barras.add_widget(self.grafico_barras)
         
-        fila_meses = BoxLayout(orientation="horizontal", size_hint_y=None, height=20, padding=[24, 0, 24, 0])
+        fila_meses = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(22), padding=[dp(24), 0, dp(24), 0])
         self.labels_meses = []
         for m in ["Jun", "Jul", "Ago", "Sep", "Oct", "Nov"]:
             lbl_m = Label(text=m, font_size="11sp", color=tema.texto_atenuado, halign="center")
@@ -111,7 +113,7 @@ class VistaInicio(ScrollView):
         self.tarjeta_tabla = TarjetaBase(orientation="vertical", padding=[20, 16, 20, 16], spacing=12, size_hint_y=None)
         self.tarjeta_tabla.bind(minimum_height=self.tarjeta_tabla.setter('height'))
         
-        enc_t = BoxLayout(orientation="horizontal", size_hint_y=None, height=32)
+        enc_t = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(36))
         self.lbl_tt = Label(text="[b]Últimos movimientos[/b]", markup=True, font_size="16sp", color=tema.texto_principal, halign="left")
         self.lbl_tt.bind(size=self.lbl_tt.setter('text_size'))
         enc_t.add_widget(self.lbl_tt)
@@ -131,7 +133,7 @@ class VistaInicio(ScrollView):
         self.tarjeta_tabla.add_widget(enc_t)
         
         # Encabezado de la tabla
-        self.enc_col = BoxLayout(orientation="horizontal", size_hint_y=None, height=32, padding=[12, 0, 12, 0])
+        self.enc_col = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(34), padding=[dp(12), 0, dp(12), 0])
         with self.enc_col.canvas.before:
             Color(*tema.fondo_sutil)
             RoundedRectangle(pos=self.enc_col.pos, size=self.enc_col.size, radius=[6])
@@ -155,6 +157,21 @@ class VistaInicio(ScrollView):
         
         contenedor.add_widget(self.tarjeta_tabla)
         self.add_widget(contenedor)
+        Window.bind(size=self._actualizar_responsive)
+        self._actualizar_responsive()
+
+    def _actualizar_responsive(self, *args):
+        es_movil = Window.width < dp(700)
+        if es_movil:
+            self.fila_kpi.cols = 2
+            self.fila_kpi.height = dp(252)
+            self.fila_graficos.cols = 1
+            self.fila_graficos.height = dp(550)
+        else:
+            self.fila_kpi.cols = 4
+            self.fila_kpi.height = dp(120)
+            self.fila_graficos.cols = 2
+            self.fila_graficos.height = dp(270)
         
     def _crear_celda_enc(self, texto, size_hint_x=0.25, alineacion="left"):
         lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_x=size_hint_x, halign=alineacion)

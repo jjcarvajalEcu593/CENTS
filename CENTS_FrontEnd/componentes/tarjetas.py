@@ -18,6 +18,7 @@ from kivy.uix.behaviors import ButtonBehavior
 from kivy.graphics import Color, RoundedRectangle, Ellipse, Line, Rectangle
 from kivy.clock import Clock
 from kivy.core.image import Image as CoreImage
+from kivy.metrics import dp
 from kivy.properties import ListProperty, StringProperty, BooleanProperty, NumericProperty
 from kivy.animation import Animation
 from tema import tema
@@ -314,7 +315,7 @@ class BadgeEstado(BoxLayout):
     tipo_badge = StringProperty("exito")
     
     def __init__(self, texto="", tipo_badge="exito", **kwargs):
-        super().__init__(size_hint=(None, None), height=26, padding=[10, 2, 10, 2], **kwargs)
+        super().__init__(size_hint=(None, None), height=dp(26), padding=[dp(10), dp(2), dp(10), dp(2)], **kwargs)
         self.texto = texto
         self.tipo_badge = tipo_badge
         
@@ -353,7 +354,7 @@ class BadgeEstado(BoxLayout):
 class TarjetaMetrica(TarjetaBase):
     """Tarjeta superior KPI con título, valor principal y variación/subtítulo."""
     def __init__(self, titulo="", valor="", subtitulo="", texto_badge="", es_positivo=True, **kwargs):
-        super().__init__(orientation="vertical", padding=[20, 16, 20, 16], spacing=6, **kwargs)
+        super().__init__(orientation="vertical", padding=[dp(20), dp(16), dp(20), dp(16)], spacing=dp(6), **kwargs)
         self.titulo_str = titulo
         self.valor_str = valor
         self.subtitulo_str = subtitulo
@@ -366,7 +367,7 @@ class TarjetaMetrica(TarjetaBase):
             font_size="13sp",
             color=tema.texto_secundario,
             size_hint_y=None,
-            height=20,
+            height=dp(22),
             halign="left"
         )
         self.lbl_titulo.bind(size=self.lbl_titulo.setter('text_size'))
@@ -379,14 +380,14 @@ class TarjetaMetrica(TarjetaBase):
             font_size="24sp",
             color=tema.texto_principal,
             size_hint_y=None,
-            height=34,
+            height=dp(36),
             halign="left"
         )
         self.lbl_val.bind(size=self.lbl_val.setter('text_size'))
         self.add_widget(self.lbl_val)
         
         # Fila inferior con badge o subtítulo
-        fila_inferior = BoxLayout(orientation="horizontal", spacing=6, size_hint_y=None, height=22)
+        fila_inferior = BoxLayout(orientation="horizontal", spacing=dp(6), size_hint_y=None, height=dp(24))
         if texto_badge:
             self.badge = BadgeEstado(texto=texto_badge, tipo_badge="primario" if es_positivo else "advertencia")
             fila_inferior.add_widget(self.badge)
@@ -421,7 +422,7 @@ class BarraProgreso(Widget):
     color_relleno = ListProperty([0.086, 0.686, 0.38, 1])
     
     def __init__(self, progreso=0, color_relleno=None, **kwargs):
-        super().__init__(size_hint_y=None, height=8, **kwargs)
+        super().__init__(size_hint_y=None, height=dp(8), **kwargs)
         self.progreso = progreso
         if color_relleno:
             self.color_relleno = color_relleno
@@ -443,9 +444,9 @@ class BarraProgreso(Widget):
 class TarjetaPresupuestoCategoria(TarjetaBase):
     """Tarjeta individual de límite por categoría con barra de progreso."""
     def __init__(self, nombre_categoria="", gastado=0.0, limite=0.0, porcentaje=0, estado="", color=None, **kwargs):
-        super().__init__(orientation="vertical", padding=[16, 16, 16, 16], spacing=10, **kwargs)
+        super().__init__(orientation="vertical", padding=[dp(16), dp(16), dp(16), dp(16)], spacing=dp(10), **kwargs)
         
-        fila_sup = BoxLayout(orientation="horizontal", size_hint_y=None, height=28)
+        fila_sup = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(28))
         self.lbl_cat = Label(
             text=f"[b]{nombre_categoria}[/b]",
             markup=True,
@@ -472,13 +473,13 @@ class TarjetaPresupuestoCategoria(TarjetaBase):
             font_size="16sp",
             color=tema.texto_principal,
             size_hint_y=None,
-            height=24,
+            height=dp(24),
             halign="left"
         )
         self.lbl_montos.bind(size=self.lbl_montos.setter('text_size'))
         self.add_widget(self.lbl_montos)
         
-        fila_prog = BoxLayout(orientation="horizontal", spacing=10, size_hint_y=None, height=18)
+        fila_prog = BoxLayout(orientation="horizontal", spacing=dp(10), size_hint_y=None, height=dp(20))
         color_barra = color if color else [0.086, 0.686, 0.38, 1]
         self.barra = BarraProgreso(progreso=porcentaje, color_relleno=color_barra, size_hint_x=0.82)
         fila_prog.add_widget(self.barra)
