@@ -52,13 +52,19 @@ jobs:
           python -m pip install --upgrade pip
           pip install --upgrade buildozer "cython==0.29.36"
 
+      - name: Install Android SDK components
+        run: |
+          SDK_ROOT="$ANDROID_HOME"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" \
+            "platform-tools" "build-tools;34.0.0" "platforms;android-33"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/aidl"
+
       - name: Cache Buildozer directory
         uses: actions/cache@v4
         with:
           path: .buildozer
-          key: ${{ runner.os }}-buildozer-${{ hashFiles('buildozer.spec') }}
-          restore-keys: |
-            ${{ runner.os }}-buildozer-
+          key: ${{ runner.os }}-v13-cents-api33-buildtools34-${{ hashFiles('buildozer.spec') }}
 
       - name: Build Android Debug APK
         run: |
