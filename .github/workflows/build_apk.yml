@@ -66,22 +66,12 @@ jobs:
           path: .buildozer
           key: ${{ runner.os }}-v14-cents-api33-buildtools34-${{ hashFiles('buildozer.spec') }}
 
-      - name: Install Android Build-Tools 34.0.0
-        run: |
-          SDK_DIR="/home/runner/.buildozer/android/platform/android-sdk"
-          if [ ! -d "$SDK_DIR/build-tools/34.0.0" ]; then
-            mkdir -p "$SDK_DIR"
-            if [ -d "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" ]; then
-              yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root="$SDK_DIR" "build-tools;34.0.0" "platforms;android-33"
-            fi
-          fi
-
       - name: Build Android Debug APK
         run: |
-          mkdir -p .buildozer/android/platform/android-sdk
-          ln -sfn "$ANDROID_HOME/build-tools" .buildozer/android/platform/android-sdk/build-tools
-          ln -sfn "$ANDROID_HOME/platform-tools" .buildozer/android/platform/android-sdk/platform-tools
-          ln -sfn "$ANDROID_HOME/platforms" .buildozer/android/platform/android-sdk/platforms
+          mkdir -p "$HOME/.buildozer/android/platform/android-sdk"
+          ln -sfn "$ANDROID_HOME/build-tools" "$HOME/.buildozer/android/platform/android-sdk/build-tools"
+          ln -sfn "$ANDROID_HOME/platform-tools" "$HOME/.buildozer/android/platform/android-sdk/platform-tools"
+          ln -sfn "$ANDROID_HOME/platforms" "$HOME/.buildozer/android/platform/android-sdk/platforms"
           export ANDROIDSDK="$ANDROID_HOME"
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
           buildozer -v android debug
