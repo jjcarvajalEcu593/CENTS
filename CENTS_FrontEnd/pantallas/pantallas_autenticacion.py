@@ -186,9 +186,26 @@ class PantallaLogin(Screen):
         formulario.add_widget(self.in_correo)
         
         formulario.add_widget(self._crear_etiqueta("CONTRASEÑA"))
+        fila_clave = BoxLayout(orientation="horizontal", spacing=dp(6), size_hint_y=None, height=dp(44))
         self.in_clave = EntradaTexto(hint_text="Ingresa tu contraseña", password=True)
         self.in_clave.bind(on_text_validate=lambda *a: self.iniciar_sesion())
-        formulario.add_widget(self.in_clave)
+        fila_clave.add_widget(self.in_clave)
+        btn_ojo = Button(
+            text="Ver",
+            font_size="12sp",
+            bold=True,
+            size_hint=(None, 1),
+            width=dp(64),
+            background_normal="",
+            background_color=tema.fondo_sutil,
+            color=tema.primario,
+        )
+        def _alternar_clave(*_):
+            self.in_clave.password = not self.in_clave.password
+            btn_ojo.text = "Ver" if self.in_clave.password else "Ocultar"
+        btn_ojo.bind(on_release=_alternar_clave)
+        fila_clave.add_widget(btn_ojo)
+        formulario.add_widget(fila_clave)
         
         btn_iniciar = self.btn_iniciar = BotonPrimario(text="Iniciar sesión", size_hint_y=None, height=dp(44))
         btn_iniciar.bind(on_release=lambda *a: self.iniciar_sesion())

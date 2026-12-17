@@ -161,8 +161,8 @@ class EntradaTexto(TextInput):
     def __init__(self, **kwargs):
         kwargs.setdefault('multiline', False)
         kwargs.setdefault('size_hint_y', None)
-        kwargs.setdefault('height', 42)
-        kwargs.setdefault('padding', [14, 11, 14, 11])
+        kwargs.setdefault('height', dp(44))
+        kwargs.setdefault('padding', [dp(14), dp(11), dp(14), dp(11)])
         kwargs.setdefault('font_size', '13sp')
         kwargs.setdefault('cursor_width', 2)
         kwargs.setdefault('write_tab', False)
