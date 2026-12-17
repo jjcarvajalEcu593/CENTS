@@ -244,7 +244,6 @@ class PantallaLogin(Screen):
             self.banner.opacity = 1
             self.panel_der.size_hint_x = 0.58
             self.panel_der.padding = [dp(64), dp(48), dp(64), dp(48)]
-        self.add_widget(raiz)
         
     def _crear_etiqueta(self, texto):
         lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_y=None, height=dp(22), halign="left")
@@ -388,7 +387,6 @@ class PantallaRegistro(Screen):
             self.banner.opacity = 1
             self.panel_der.size_hint_x = 0.58
             self.panel_der.padding = [dp(64), dp(48), dp(64), dp(48)]
-        self.add_widget(raiz)
         
     def _crear_etiqueta(self, texto):
         lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_y=None, height=dp(22), halign="left")
@@ -520,7 +518,6 @@ class PantallaRecuperarContrasena(Screen):
             self.banner.opacity = 1
             self.panel_der.size_hint_x = 0.58
             self.panel_der.padding = [dp(64), dp(48), dp(64), dp(48)]
-        self.add_widget(raiz)
         
     def _crear_etiqueta(self, texto):
         lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_y=None, height=dp(22), halign="left")
