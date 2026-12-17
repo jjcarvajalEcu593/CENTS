@@ -67,17 +67,49 @@ def _iniciar_backend_embebido():
 
 
 def main() -> None:
-    from principal import AplicacionCents
+def _mostrar_error_en_pantalla(detalle_error: str) -> None:
+    """Muestra el traceback en una pantalla mínima de Kivy si falla el arranque."""
+    from kivy.app import App
+    from kivy.uix.scrollview import ScrollView
+    from kivy.uix.textinput import TextInput
 
-    # Instanciar primero la app Kivy para leer `app_kivy.user_data_dir` en Android
-    app_kivy = AplicacionCents()
-    _configurar_bd_android(app_kivy)
+    class PantallaErrorApp(App):
+        def build(self):
+            contenedor = ScrollView()
+            visor = TextInput(
+                text=detalle_error,
+                readonly=True,
+                multiline=True,
+                font_size="13sp",
+                background_color=(0.08, 0.08, 0.1, 1),
+                foreground_color=(1, 0.45, 0.45, 1),
+                size_hint_y=None,
+            )
+            visor.bind(minimum_height=visor.setter("height"))
+            contenedor.add_widget(visor)
+            return contenedor
 
-    servidor = _iniciar_backend_embebido()
+    PantallaErrorApp().run()
+
+
+def main() -> None:
+    import traceback
+
+    servidor = None
     try:
+        from principal import AplicacionCents
+
+        # Instanciar primero la app Kivy para leer `app_kivy.user_data_dir` en Android
+        app_kivy = AplicacionCents()
+        _configurar_bd_android(app_kivy)
+
+        servidor = _iniciar_backend_embebido()
         app_kivy.run()
+    except Exception:
+        _mostrar_error_en_pantalla(traceback.format_exc())
     finally:
-        servidor.shutdown()
+        if servidor is not None:
+            servidor.shutdown()
 
 
 if __name__ == "__main__":
