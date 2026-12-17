@@ -75,7 +75,7 @@ jobs:
           ln -sfn "$ANDROID_HOME/cmdline-tools/latest" "$HOME/.buildozer/android/platform/android-sdk/tools"
           export ANDROIDSDK="$ANDROID_HOME"
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
-          buildozer -v android debug
+          buildozer android debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
