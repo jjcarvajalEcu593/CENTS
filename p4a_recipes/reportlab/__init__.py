@@ -28,3 +28,7 @@ class ReportlabRecipe(PythonRecipe):
 
 
 recipe = ReportlabRecipe()
+        ])
+
+
+recipe = ReportlabRecipe()
