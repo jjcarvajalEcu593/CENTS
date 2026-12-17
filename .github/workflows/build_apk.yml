@@ -73,6 +73,7 @@ jobs:
           ln -sfn "$ANDROID_HOME/platform-tools" .buildozer/android/platform/android-sdk/platform-tools
           ln -sfn "$ANDROID_HOME/platforms" .buildozer/android/platform/android-sdk/platforms
           export ANDROIDSDK="$ANDROID_HOME"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
           buildozer -v android debug
 
       - name: Upload APK artifact
