@@ -66,6 +66,16 @@ jobs:
           path: .buildozer
           key: ${{ runner.os }}-v14-cents-api33-buildtools34-${{ hashFiles('buildozer.spec') }}
 
+      - name: Install Android Build-Tools 34.0.0
+        run: |
+          SDK_DIR="/home/runner/.buildozer/android/platform/android-sdk"
+          if [ ! -d "$SDK_DIR/build-tools/34.0.0" ]; then
+            mkdir -p "$SDK_DIR"
+            if [ -d "/usr/local/lib/android/sdk/cmdline-tools/latest/bin" ]; then
+              yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root="$SDK_DIR" "build-tools;34.0.0" "platforms;android-33"
+            fi
+          fi
+
       - name: Build Android Debug APK
         run: |
           mkdir -p .buildozer/android/platform/android-sdk

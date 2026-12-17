@@ -20,7 +20,7 @@ orientation = all
 fullscreen = 0
 
 # Permisos Android
-android.permissions = INTERNET,WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE
+android.permissions = INTERNET,WRITE_EXTERNAL_STORAGE,READ_EXTERNAL_STORAGE,READ_MEDIA_IMAGES
 
 # Permitir tráfico HTTP local en claro hacia 127.0.0.1
 android.manifest.application_arguments = android:usesCleartextTraffic="true"
