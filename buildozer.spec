@@ -14,7 +14,7 @@ version = 1.0.0
 
 # Dependencias combinadas de CENTS_FrontEnd y CENTS_BackEnd
 # Debajo de requirements o en la sección [app]
-requirements = python3,kivy==2.3.1,kivymd==1.2.0,pillow,flask,werkzeug,jinja2,itsdangerous,click,blinker,markupsafe,reportlab==4.2.5
+requirements = python3==3.11.5,kivy==2.3.1,kivymd==1.2.0,pillow==10.4.0,flask==3.0.3,werkzeug==3.0.6,jinja2==3.1.6,itsdangerous==2.2.0,click==8.1.8,blinker==1.9.0,markupsafe==2.1.5,reportlab==4.2.5
 p4a.local_recipes = ./p4a_recipes
 
 # Orientación y pantalla
