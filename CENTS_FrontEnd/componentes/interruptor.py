@@ -12,6 +12,7 @@ if _dir_raiz not in sys.path:
 
 from kivy.animation import Animation
 from kivy.graphics import Color, RoundedRectangle, Ellipse
+from kivy.metrics import dp
 from kivy.properties import BooleanProperty, NumericProperty
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.widget import Widget
@@ -24,14 +25,14 @@ class Interruptor(ButtonBehavior, Widget):
     posicion = NumericProperty(0.0)  # 0 = apagado, 1 = encendido (se anima)
 
     def __init__(self, activo=False, al_cambiar=None, **kwargs):
-        super().__init__(size_hint=(None, None), size=(46, 26), **kwargs)
+        super().__init__(size_hint=(None, None), size=(dp(46), dp(26)), **kwargs)
         self.al_cambiar = al_cambiar
         self.activo = activo
         self.posicion = 1.0 if activo else 0.0
         self.bind(pos=self._dibujar, size=self._dibujar, posicion=self._dibujar, disabled=self._dibujar)
         self.bind(activo=self._animar)
         tema.enlazar_modo(self._dibujar)
-        aplicar_efecto_boton(self, radio=13)
+        aplicar_efecto_boton(self, radio=dp(13))
         self._dibujar()
 
     def on_release(self, *args):
@@ -52,10 +53,12 @@ class Interruptor(ButtonBehavior, Widget):
         color = [apagado[i] + (tema.primario[i] - apagado[i]) * t for i in range(4)]
         if self.disabled:
             color[3] *= 0.45
-        d = self.height - 6
+        margen = dp(3)
+        d = self.height - (margen * 2)
         self.canvas.before.clear()
         with self.canvas.before:
             Color(*color)
             RoundedRectangle(pos=self.pos, size=self.size, radius=[self.height / 2])
             Color(1, 1, 1, 0.6 if self.disabled else 1)
-            Ellipse(pos=(self.x + 3 + (self.width - 6 - d) * t, self.y + 3), size=(d, d))
+            Ellipse(pos=(self.x + margen + (self.width - margen * 2 - d) * t, self.y + margen), size=(d, d))
+            

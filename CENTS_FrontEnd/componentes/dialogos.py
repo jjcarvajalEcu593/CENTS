@@ -14,6 +14,7 @@ if _dir_raiz not in sys.path:
 
 from kivy.clock import Clock
 from kivy.graphics import Color, RoundedRectangle, Line
+from kivy.metrics import dp, sp
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.button import Button
 from kivy.uix.label import Label
@@ -22,20 +23,54 @@ from tema import tema
 from componentes.tarjetas import BotonPrimario
 
 
+def _auto_label(texto, tam_sp=13, color=None, bold=False, markup=False, halign="left", valign="top"):
+    lbl = Label(
+        text=f"[b]{texto}[/b]" if (bold and not markup) else texto,
+        markup=(bold or markup),
+        font_size=sp(tam_sp),
+        color=color if color is not None else tema.texto_principal,
+        halign=halign,
+        valign=valign,
+        size_hint_y=None,
+    )
+    lbl.bind(width=lambda w, v: setattr(w, "text_size", (v, None)))
+    lbl.bind(texture_size=lambda w, ts: setattr(w, "height", ts[1]))
+    return lbl
+
+
 class ModalDecision(ModalView):
-    def __init__(self, titulo, mensaje, botones, ancho=440, **kwargs):
-        super().__init__(size_hint=(None, None), size=(ancho, 232), auto_dismiss=True, background_color=[0, 0, 0, 0.55], **kwargs)
-        tarjeta = BoxLayout(orientation="vertical", padding=[28, 24, 28, 24], spacing=12)
-        tarjeta.bind(pos=self._fondo, size=self._fondo)
-        lbl_t = Label(text=f"[b]{titulo}[/b]", markup=True, font_size="18sp", color=tema.texto_principal, size_hint_y=None, height=28, halign="left")
-        lbl_t.bind(size=lbl_t.setter("text_size"))
-        lbl_m = Label(text=mensaje, font_size="13sp", color=tema.texto_secundario, halign="left", valign="top")
-        lbl_m.bind(size=lbl_m.setter("text_size"))
+    def __init__(self, titulo, mensaje, botones, ancho=None, **kwargs):
+        super().__init__(
+            size_hint=(0.88, None),
+            height=dp(210),
+            auto_dismiss=True,
+            background_color=[0, 0, 0, 0.55],
+            **kwargs,
+        )
+        tarjeta = BoxLayout(
+            orientation="vertical",
+            padding=dp(18),
+            spacing=dp(14),
+            size_hint_y=None,
+        )
+        tarjeta.bind(
+            pos=self._fondo,
+            size=self._fondo,
+            minimum_height=lambda w, h: setattr(self, "height", max(dp(210), h)),
+        )
+
+        lbl_t = _auto_label(titulo, tam_sp=17, color=tema.texto_principal, bold=True)
+        lbl_m = _auto_label(mensaje, tam_sp=13, color=tema.texto_secundario)
         tarjeta.add_widget(lbl_t)
         tarjeta.add_widget(lbl_m)
-        fila = BoxLayout(orientation="horizontal", spacing=12, size_hint_y=None, height=44)
+
+        fila = BoxLayout(orientation="horizontal", spacing=dp(10), size_hint_y=None, height=dp(42))
+        peso_btn = 1.0 / max(1, len(botones))
         for texto, callback, estilo in botones:
-            fila.add_widget(self._boton(texto, callback, estilo))
+            btn = self._boton(texto, callback, estilo)
+            btn.size_hint = (peso_btn, None)
+            btn.height = dp(42)
+            fila.add_widget(btn)
         tarjeta.add_widget(fila)
         self.add_widget(tarjeta)
 
@@ -43,14 +78,21 @@ class ModalDecision(ModalView):
         w.canvas.before.clear()
         with w.canvas.before:
             Color(*tema.fondo_tarjeta)
-            RoundedRectangle(pos=w.pos, size=w.size, radius=[16])
+            RoundedRectangle(pos=w.pos, size=w.size, radius=[dp(16)])
 
     def _boton(self, texto, callback, estilo):
         if estilo == "primario":
             b = BotonPrimario(text=texto)
+            b.font_size = sp(12.5)
         else:
             peligro = estilo == "peligro"
-            b = Button(text=texto, font_size="14sp", bold=True, background_color=[0, 0, 0, 0], color=[1, 1, 1, 1] if peligro else tema.texto_secundario)
+            b = Button(
+                text=texto,
+                font_size=sp(12.5),
+                bold=True,
+                background_color=[0, 0, 0, 0],
+                color=[1, 1, 1, 1] if peligro else tema.texto_secundario,
+            )
             b.efecto_sobre_primario = peligro
             b.bind(pos=lambda w, *a: self._dibujar(w, peligro), size=lambda w, *a: self._dibujar(w, peligro))
             self._dibujar(b, peligro)
@@ -62,10 +104,10 @@ class ModalDecision(ModalView):
         with w.canvas.before:
             if peligro:
                 Color(*tema.peligro)
-                RoundedRectangle(pos=w.pos, size=w.size, radius=[8])
+                RoundedRectangle(pos=w.pos, size=w.size, radius=[dp(8)])
             else:
                 Color(*tema.borde)
-                Line(rounded_rectangle=(w.x, w.y, w.width, w.height, 8), width=1)
+                Line(rounded_rectangle=(w.x, w.y, w.width, w.height, dp(8)), width=1)
 
     def _pulsar(self, callback):
         self.dismiss()
@@ -75,4 +117,9 @@ class ModalDecision(ModalView):
 
 class ModalConfirmar(ModalDecision):
     def __init__(self, titulo, mensaje, texto_confirmar="Eliminar", al_confirmar=None, peligro=True, **kwargs):
-        super().__init__(titulo, mensaje, [("Cancelar", None, "contorno"), (texto_confirmar, al_confirmar, "peligro" if peligro else "primario")], **kwargs)
+        super().__init__(
+            titulo,
+            mensaje,
+            [("Cancelar", None, "contorno"), (texto_confirmar, al_confirmar, "peligro" if peligro else "primario")],
+            **kwargs,
+        )

@@ -12,21 +12,16 @@ _dir_raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _dir_raiz not in sys.path:
     sys.path.insert(0, _dir_raiz)
 
-from kivy.uix.modalview import ModalView
 from kivy.core.window import Window
-from kivy.metrics import dp
-from kivy.uix.boxlayout import BoxLayout
-from kivy.uix.scrollview import ScrollView
-from kivy.uix.button import Button
-from kivy.uix.label import Label
-from kivy.uix.widget import Widget
 from kivy.graphics import Color, RoundedRectangle, Line
+from kivy.metrics import dp, sp
+from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.label import Label
+from kivy.uix.modalview import ModalView
+from kivy.uix.scrollview import ScrollView
 from tema import tema
-from estado_app import estado
-from componentes.tarjetas import EntradaTexto, EntradaEstilizada, BotonPrimario, InsigniaIcono
-from iconos import con_icono
+from componentes.tarjetas import BotonPrimario, InsigniaIcono
 
-# Los formularios de nuevo gasto / ingreso / presupuesto / inversiones viven en modales_edicion.py (mismo diseño, con validación)
 from componentes.modales_edicion import (  # noqa: F401
     ModalNuevoGasto,
     ModalNuevoIngreso,
@@ -36,103 +31,123 @@ from componentes.modales_edicion import (  # noqa: F401
 )
 
 
+def _auto_label(texto, tam_sp=12, color=None, bold=False, markup=False, halign="left", valign="top"):
+    lbl = Label(
+        text=f"[b]{texto}[/b]" if (bold and not markup) else texto,
+        markup=(bold or markup),
+        font_size=sp(tam_sp),
+        color=color if color is not None else tema.texto_principal,
+        halign=halign,
+        valign=valign,
+        size_hint_y=None,
+    )
+    lbl.bind(width=lambda w, v: setattr(w, "text_size", (v, None)))
+    lbl.bind(texture_size=lambda w, ts: setattr(w, "height", ts[1]))
+    return lbl
+
+
 class ModalConsejos(ModalView):
     """Ventana modal de Consejos Financieros y recomendaciones prácticas."""
     def __init__(self, **kwargs):
         super().__init__(
             size_hint=(0.92, None),
-            height=min(Window.height * 0.82, dp(570)),
+            height=min(Window.height * 0.80, dp(560)),
             auto_dismiss=True,
             background_color=[0, 0, 0, 0.55],
-            **kwargs
+            **kwargs,
         )
         self._construir_ui()
-        
+
     def _construir_ui(self):
-        tarjeta = BoxLayout(orientation="vertical", padding=[dp(18), dp(18), dp(18), dp(18)], spacing=dp(12))
-        with tarjeta.canvas.before:
-            Color(*tema.fondo_tarjeta)
-            RoundedRectangle(pos=tarjeta.pos, size=tarjeta.size, radius=[16])
-        tarjeta.bind(pos=lambda w, *a: self._redibujar_tarjeta(w), size=lambda w, *a: self._redibujar_tarjeta(w))
-        
-        encabezado = BoxLayout(orientation="vertical", size_hint_y=None, height=50, spacing=4)
-        lbl_t = Label(text="[b]Consejos Financieros[/b]", markup=True, font_size="20sp", color=tema.texto_principal, halign="left")
-        lbl_t.bind(size=lbl_t.setter('text_size'))
-        lbl_sub = Label(text="Recomendaciones prácticas para cuidar tu dinero en el día a día.", font_size="13sp", color=tema.texto_secundario, halign="left")
-        lbl_sub.bind(size=lbl_sub.setter('text_size'))
-        encabezado.add_widget(lbl_t)
-        encabezado.add_widget(lbl_sub)
-        tarjeta.add_widget(encabezado)
-        
-        caja_consejo = BoxLayout(orientation="horizontal", padding=[16, 14, 16, 14], spacing=14, size_hint_y=None, height=104)
-        caja_consejo.bind(pos=lambda w, *a: self._redibujar_caja_consejo(w), size=lambda w, *a: self._redibujar_caja_consejo(w))
-        self._redibujar_caja_consejo(caja_consejo)
-        
-        caja_consejo.add_widget(InsigniaIcono("lightbulb-on-outline", tam=46, relleno=True, pos_hint={"center_y": 0.5}))
-        
-        col_dia = BoxLayout(orientation="vertical", spacing=4)
-        lbl_dia_t = Label(text="[b]CONSEJO DEL DÍA[/b]", markup=True, font_size="11sp", color=tema.primario, size_hint_y=None, height=18, halign="left")
-        lbl_dia_t.bind(size=lbl_dia_t.setter('text_size'))
-        col_dia.add_widget(lbl_dia_t)
-        
-        lbl_dia_cuerpo = Label(
-            text="Revisa tus gastos cada semana para mantener tu presupuesto.\nPequeñas revisiones periódicas evitan sorpresas a fin de mes.",
-            font_size="12sp",
-            color=tema.texto_principal,
-            halign="left",
-            valign="top"
+        tarjeta = BoxLayout(
+            orientation="vertical",
+            padding=dp(18),
+            spacing=dp(12),
         )
-        lbl_dia_cuerpo.bind(size=lbl_dia_cuerpo.setter('text_size'))
-        col_dia.add_widget(lbl_dia_cuerpo)
+        tarjeta.bind(pos=lambda w, *a: self._redibujar_tarjeta(w), size=lambda w, *a: self._redibujar_tarjeta(w))
+        self._redibujar_tarjeta(tarjeta)
+
+        encabezado = BoxLayout(orientation="vertical", size_hint_y=None, spacing=dp(4))
+        encabezado.bind(minimum_height=encabezado.setter("height"))
+        encabezado.add_widget(_auto_label("Consejos Financieros", tam_sp=18, color=tema.texto_principal, bold=True))
+        encabezado.add_widget(_auto_label(
+            "Recomendaciones prácticas para cuidar tu dinero en el día a día.",
+            tam_sp=12,
+            color=tema.texto_secundario,
+        ))
+        tarjeta.add_widget(encabezado)
+
+        scroll = ScrollView(size_hint=(1, 1), do_scroll_x=False, bar_width=dp(4))
+        cuerpo = BoxLayout(orientation="vertical", spacing=dp(12), size_hint_y=None)
+        cuerpo.bind(minimum_height=cuerpo.setter("height"))
+
+        caja_consejo = BoxLayout(
+            orientation="horizontal",
+            padding=dp(14),
+            spacing=dp(12),
+            size_hint_y=None,
+        )
+        caja_consejo.bind(
+            minimum_height=caja_consejo.setter("height"),
+            pos=lambda w, *a: self._redibujar_caja_consejo(w),
+            size=lambda w, *a: self._redibujar_caja_consejo(w),
+        )
+        caja_consejo.add_widget(
+            InsigniaIcono("lightbulb-on-outline", tam=dp(42), relleno=True, pos_hint={"center_y": 0.5})
+        )
+
+        col_dia = BoxLayout(orientation="vertical", spacing=dp(4), size_hint_y=None)
+        col_dia.bind(minimum_height=col_dia.setter("height"))
+        col_dia.add_widget(_auto_label("CONSEJO DEL DÍA", tam_sp=11, color=tema.primario, bold=True))
+        col_dia.add_widget(_auto_label(
+            "Revisa tus gastos cada semana para mantener tu presupuesto. Pequeñas revisiones periódicas evitan sorpresas a fin de mes.",
+            tam_sp=12,
+            color=tema.texto_principal,
+        ))
         caja_consejo.add_widget(col_dia)
-        tarjeta.add_widget(caja_consejo)
-        
-        lbl_mas = Label(text="MÁS RECOMENDACIONES", font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_y=None, height=20, halign="left")
-        lbl_mas.bind(size=lbl_mas.setter('text_size'))
-        tarjeta.add_widget(lbl_mas)
-        
+        self._redibujar_caja_consejo(caja_consejo)
+        cuerpo.add_widget(caja_consejo)
+
+        cuerpo.add_widget(_auto_label("MÁS RECOMENDACIONES", tam_sp=11, color=tema.texto_atenuado, bold=True))
+
         lista_rec = [
             ("Automatiza tu ahorro", "Aparta un monto fijo apenas recibas tus ingresos.", "piggy-bank-outline"),
             ("Controla los gastos hormiga", "Identifica pequeños consumos diarios que suman al final del mes.", "magnify"),
-            ("Crea un fondo de emergencia", "Procura destinar un pequeño porcentaje para imprevistos.", "shield-check-outline")
+            ("Crea un fondo de emergencia", "Procura destinar un pequeño porcentaje para imprevistos.", "shield-check-outline"),
         ]
-        
-        caja_rec = BoxLayout(orientation="vertical", spacing=10, size_hint_y=None)
-        caja_rec.bind(minimum_height=caja_rec.setter('height'))
-        
+
         for titulo, desc, nombre_icono in lista_rec:
-            fila = BoxLayout(orientation="horizontal", spacing=14, size_hint_y=None, height=48)
-            fila.add_widget(InsigniaIcono(nombre_icono, tam=40, pos_hint={"center_y": 0.5}))
-            
-            col_txt = BoxLayout(orientation="vertical", spacing=2)
-            lbl_rt = Label(text=f"[b]{titulo}[/b]", markup=True, font_size="13sp", color=tema.texto_principal, halign="left")
-            lbl_rt.bind(size=lbl_rt.setter('text_size'))
-            lbl_rd = Label(text=desc, font_size="11sp", color=tema.texto_secundario, halign="left")
-            lbl_rd.bind(size=lbl_rd.setter('text_size'))
-            col_txt.add_widget(lbl_rt)
-            col_txt.add_widget(lbl_rd)
+            fila = BoxLayout(orientation="horizontal", spacing=dp(12), size_hint_y=None)
+            fila.bind(minimum_height=fila.setter("height"))
+            fila.add_widget(InsigniaIcono(nombre_icono, tam=dp(38), pos_hint={"center_y": 0.5}))
+
+            col_txt = BoxLayout(orientation="vertical", spacing=dp(2), size_hint_y=None)
+            col_txt.bind(minimum_height=col_txt.setter("height"))
+            col_txt.add_widget(_auto_label(titulo, tam_sp=12.5, color=tema.texto_principal, bold=True))
+            col_txt.add_widget(_auto_label(desc, tam_sp=11, color=tema.texto_secundario))
             fila.add_widget(col_txt)
-            caja_rec.add_widget(fila)
-            
-        tarjeta.add_widget(caja_rec)
-        tarjeta.add_widget(Widget())
-        
-        btn_entendido = BotonPrimario(text="Entendido", size_hint_y=None, height=44)
+            cuerpo.add_widget(fila)
+
+        scroll.add_widget(cuerpo)
+        tarjeta.add_widget(scroll)
+
+        btn_entendido = BotonPrimario(text="Entendido", size_hint_y=None, height=dp(44))
+        btn_entendido.font_size = sp(13)
         btn_entendido.bind(on_release=lambda *a: self.dismiss())
         tarjeta.add_widget(btn_entendido)
-        
+
         self.add_widget(tarjeta)
-        
+
     def _redibujar_tarjeta(self, w):
         w.canvas.before.clear()
         with w.canvas.before:
             Color(*tema.fondo_tarjeta)
-            RoundedRectangle(pos=w.pos, size=w.size, radius=[16])
-            
+            RoundedRectangle(pos=w.pos, size=w.size, radius=[dp(16)])
+
     def _redibujar_caja_consejo(self, w):
         w.canvas.before.clear()
         with w.canvas.before:
             Color(*tema.fondo_resaltado)
-            RoundedRectangle(pos=w.pos, size=w.size, radius=[10])
+            RoundedRectangle(pos=w.pos, size=w.size, radius=[dp(10)])
             Color(*tema.borde)
-            Line(rounded_rectangle=(w.x, w.y, w.width, w.height, 10), width=1)
+            Line(rounded_rectangle=(w.x, w.y, w.width, w.height, dp(10)), width=1)
