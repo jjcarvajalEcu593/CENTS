@@ -10,9 +10,11 @@ from kivy.uix.widget import Widget
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.graphics import Color, RoundedRectangle, Line
 from kivy.properties import StringProperty, ObjectProperty
+from kivy.core.window import Window
+from kivy.metrics import dp
 from kivymd.icon_definitions import md_icons
 from tema import tema
-from iconos import con_icono
+from iconos import con_icono, glifo
 from utilidades import nombre_mes, mes_actual
 from efectos import aplicar_efecto_boton
 from estado_app import estado
@@ -91,14 +93,15 @@ class BarraSuperior(BoxLayout):
     texto_subtitulo = StringProperty("Resumen general de tus finanzas")
     al_click_perfil = ObjectProperty(None)
     al_click_accion = ObjectProperty(None)
+    al_alternar_menu = ObjectProperty(None)
     
     def __init__(self, **kwargs):
         super().__init__(
             orientation="horizontal",
             size_hint_y=None,
-            height=70,
-            padding=[24, 12, 24, 12],
-            spacing=16,
+            height=dp(76),
+            padding=[dp(16), dp(14), dp(16), dp(10)],
+            spacing=dp(10),
             **kwargs
         )
         self.bind(pos=self._actualizar_fondo, size=self._actualizar_fondo)
@@ -114,8 +117,23 @@ class BarraSuperior(BoxLayout):
             Line(points=[self.x, self.y, self.x + self.width, self.y], width=1)
             
     def _construir_ui(self):
-        # 1. Títulos Izquierda
-        caja_titulo = BoxLayout(orientation="vertical", spacing=2, size_hint_x=1)
+        # 1. Títulos Izquierda (con botón triángulo en móvil)
+        fila_titulos = BoxLayout(orientation="horizontal", spacing=dp(8), size_hint_x=1)
+        self.btn_menu = Button(
+            text=glifo("menu-right"),
+            font_name="Icons",
+            font_size="24sp",
+            size_hint=(None, None),
+            size=(dp(40), dp(40)),
+            pos_hint={"center_y": 0.5},
+            background_normal="",
+            background_color=tema.fondo_sutil,
+            color=tema.primario,
+        )
+        self.btn_menu.bind(on_release=lambda *a: self.al_alternar_menu() if self.al_alternar_menu else None)
+        fila_titulos.add_widget(self.btn_menu)
+
+        caja_titulo = BoxLayout(orientation="vertical", spacing=dp(2), size_hint_x=1)
         
         self.lbl_titulo = Label(
             text=f"[b]{self.texto_titulo}[/b]",
@@ -139,8 +157,10 @@ class BarraSuperior(BoxLayout):
         )
         self.lbl_subtitulo.bind(size=self.lbl_subtitulo.setter('text_size'))
         caja_titulo.add_widget(self.lbl_subtitulo)
-        
-        self.add_widget(caja_titulo)
+        fila_titulos.add_widget(caja_titulo)
+        self.add_widget(fila_titulos)
+        Window.bind(size=self._actualizar_responsive)
+        self._actualizar_responsive()
         
         # 2. Controles Derecha
         caja_derecha = BoxLayout(orientation="horizontal", spacing=12, size_hint=(None, 1))
@@ -255,3 +275,21 @@ class BarraSuperior(BoxLayout):
         self.lbl_f.color = tema.texto_secundario
         self._redibujar_btn_accion(self.btn_accion)
         self.btn_perfil._actualizar_fondo()
+
+    def actualizar_icono_menu(self, abierto):
+        self.btn_menu.text = glifo("menu-left" if abierto else "menu-right")
+
+    def _actualizar_responsive(self, *args):
+        es_movil = Window.width < dp(700)
+        if es_movil:
+            self.orientation = "vertical"
+            self.height = dp(118)
+            self.padding = [dp(12), dp(14), dp(12), dp(10)]
+            self.btn_menu.width = dp(40)
+            self.btn_menu.opacity = 1
+        else:
+            self.orientation = "horizontal"
+            self.height = dp(76)
+            self.padding = [dp(24), dp(12), dp(24), dp(12)]
+            self.btn_menu.width = 0
+            self.btn_menu.opacity = 0

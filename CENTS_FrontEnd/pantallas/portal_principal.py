@@ -7,6 +7,7 @@ y el conmutador de pantallas y modales.
 from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
 from kivy.graphics import Color, Rectangle
+from kivy.animation import Animation
 from kivy.core.window import Window
 from kivy.metrics import dp
 from tema import tema
@@ -52,6 +53,7 @@ class PantallaPortalPrincipal(Screen):
         panel_derecho = BoxLayout(orientation="vertical")
         
         self.barra_superior = BarraSuperior()
+        self.barra_superior.al_alternar_menu = self.alternar_menu_lateral
         self.barra_superior.al_click_accion = self.manejar_accion_superior
         self.barra_superior.al_click_perfil = lambda: self.navegar_a("perfil")
         panel_derecho.add_widget(self.barra_superior)
@@ -225,11 +227,19 @@ class PantallaPortalPrincipal(Screen):
         self.manager.current = "login"
         mostrar_aviso("Sesión cerrada", "info")
 
+    def alternar_menu_lateral(self):
+        abierto = self.barra_lateral.width > dp(10)
+        destino_ancho = 0 if abierto else (self._ancho_barra_lateral or dp(240))
+        destino_opacidad = 0 if abierto else 1
+        Animation(width=destino_ancho, opacity=destino_opacidad, duration=0.18, t="out_quad").start(self.barra_lateral)
+        self.barra_superior.actualizar_icono_menu(not abierto)
+
     def _actualizar_responsive(self, *args):
         es_movil = Window.width < dp(700)
         if es_movil:
             self.barra_lateral.width = 0
             self.barra_lateral.opacity = 0
+            self.barra_superior.actualizar_icono_menu(False)
         else:
-            self.barra_lateral.width = self._ancho_barra_lateral or dp(220)
+            self.barra_lateral.width = self._ancho_barra_lateral or dp(240)
             self.barra_lateral.opacity = 1

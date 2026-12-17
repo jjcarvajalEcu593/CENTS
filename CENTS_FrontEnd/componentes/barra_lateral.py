@@ -11,6 +11,7 @@ from kivy.uix.widget import Widget
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.graphics import Color, RoundedRectangle, Rectangle, Line
 from kivy.properties import StringProperty, BooleanProperty, ObjectProperty
+from kivy.metrics import dp
 from kivymd.icon_definitions import md_icons
 from tema import tema
 from iconos import con_icono
@@ -26,9 +27,9 @@ class BotonElementoMenu(ButtonBehavior, BoxLayout):
         super().__init__(
             orientation="horizontal",
             size_hint_y=None,
-            height=44,
-            padding=[12, 6, 12, 6],
-            spacing=12,
+            height=dp(44),
+            padding=[dp(12), dp(6), dp(12), dp(6)],
+            spacing=dp(12),
             **kwargs
         )
         self.contenido_texto = texto
@@ -95,9 +96,9 @@ class MenuLateral(BoxLayout):
         super().__init__(
             orientation="vertical",
             size_hint=(None, 1),
-            width=250,
-            padding=[16, 20, 16, 20],
-            spacing=16,
+            width=dp(250),
+            padding=[dp(16), dp(24), dp(16), dp(20)],
+            spacing=dp(16),
             **kwargs
         )
         self.botones_menu = {}
