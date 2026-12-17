@@ -12,7 +12,7 @@ class ReportlabRecipe(PythonRecipe):
     install_in_hostpython = False
 
     def unpack(self, arch):
-        build_dir = self.get_build_dir(arch.arch)
+        build_dir = self.get_build_dir(arch)
         self.ctx.ensure_dir_exists(build_dir)
         # Descarga y extrae reportlab desde PyPI usando pip
         subprocess.check_call([
