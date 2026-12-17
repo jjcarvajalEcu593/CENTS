@@ -287,13 +287,14 @@ class PantallaRegistro(Screen):
         
     def _construir_ui(self):
         raiz = BoxLayout(orientation="horizontal")
-        raiz.add_widget(BannerMarca())
+        self.banner = BannerMarca()
+        raiz.add_widget(self.banner)
         
-        panel_der = BoxLayout(
+        self.panel_der = panel_der = BoxLayout(
             orientation="vertical",
             size_hint=(0.58, 1),
-            padding=[64, 32, 64, 32],
-            spacing=12
+            padding=[dp(64), dp(32), dp(64), dp(32)],
+            spacing=dp(12)
         )
         with panel_der.canvas.before:
             Color(*tema.fondo_tarjeta)
