@@ -15,16 +15,17 @@ class ReportlabRecipe(PythonRecipe):
     def unpack(self, arch):
         build_dir = self.get_build_dir(arch)
         os.makedirs(build_dir, exist_ok=True)
-        # Descarga y extrae reportlab desde PyPI usando pip
+        # Fuerza la descarga del código fuente (.tar.gz) desde PyPI, no el .whl
         subprocess.check_call([
             sys.executable, "-m", "pip", "download",
             f"reportlab=={self.version}",
             "--no-deps",
+            "--no-binary=:all:",
             "-d", build_dir,
         ])
         subprocess.check_call([
             "sh", "-c",
-            f"cd '{build_dir}' && (tar -xzf reportlab-*.tar.gz --strip-components=1 2>/dev/null || unzip -q -o reportlab-*.whl)"
+            f"cd '{build_dir}' && tar -xzf reportlab-*.tar.gz --strip-components=1"
         ])
 
 
