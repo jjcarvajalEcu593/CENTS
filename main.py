@@ -66,7 +66,6 @@ def _iniciar_backend_embebido():
     return servidor
 
 
-def main() -> None:
 def _mostrar_error_en_pantalla(detalle_error: str) -> None:
     """Muestra el traceback en una pantalla mínima de Kivy si falla el arranque."""
     from kivy.app import App
