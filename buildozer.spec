@@ -3,6 +3,7 @@
 title = CENTS
 package.name = cents
 package.domain = org.cents
+icon.filename = %(source.dir)s/cents.png
 
 source.dir = .
 source.include_exts = py,png,jpg,jpeg,kv,atlas,sql,json,ttf
