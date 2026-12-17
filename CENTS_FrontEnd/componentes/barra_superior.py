@@ -283,7 +283,7 @@ class BarraSuperior(BoxLayout):
         es_movil = Window.width < dp(700)
         if es_movil:
             self.orientation = "vertical"
-            self.height = dp(118)
+            self.height = dp(126)
             self.padding = [dp(12), dp(14), dp(12), dp(10)]
             self.btn_menu.width = dp(40)
             self.btn_menu.opacity = 1

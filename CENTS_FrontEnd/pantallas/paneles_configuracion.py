@@ -1,5 +1,5 @@
 """
-CENTS - Paneles de Configuración: Notificaciones, Seguridad y Privacidad
+CENTS - Paneles de Configuración: Notificaciones y Privacidad
 Cada panel se muestra a la derecha del menú de Configuración con el mismo estilo de tarjetas
 del resto de la app. Los interruptores guardan su estado en `estado`.
 """
@@ -10,6 +10,7 @@ if _dir_raiz not in sys.path:
     sys.path.insert(0, _dir_raiz)
 
 from kivy.graphics import Color, Line
+from kivy.metrics import dp, sp
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 from tema import tema
@@ -24,10 +25,18 @@ _ROLES = {
 }
 
 
-def _parrafo(texto, tam="12sp", rol="secundario", bold=False):
-    """Label de varias líneas que ajusta su alto al texto."""
-    lbl = Label(text=f"[b]{texto}[/b]" if bold else texto, markup=bold, font_size=tam, color=_ROLES[rol](),
-                halign="left", valign="top", size_hint_y=None, line_height=1.15)
+def _auto_label(texto, tam_sp=12, rol="secundario", bold=False, halign="left", line_height=1.15):
+    """Label con ajuste obligatorio: size_hint_y=None, height=texture_size[1], text_size=(width, None)."""
+    lbl = Label(
+        text=f"[b]{texto}[/b]" if bold else texto,
+        markup=bold,
+        font_size=sp(tam_sp),
+        color=_ROLES[rol](),
+        halign=halign,
+        valign="top",
+        size_hint_y=None,
+        line_height=line_height,
+    )
     lbl.rol = rol
     lbl.bind(width=lambda w, v: setattr(w, "text_size", (v, None)))
     lbl.bind(texture_size=lambda w, ts: setattr(w, "height", ts[1]))
@@ -35,23 +44,39 @@ def _parrafo(texto, tam="12sp", rol="secundario", bold=False):
 
 
 class FilaOpcion(BoxLayout):
-    """Una opción: icono, título, descripción y un control a la derecha (interruptor o botón)."""
+    """Una opción: ícono (dp(22)), título/descripción autoajustables y control a la derecha."""
     def __init__(self, titulo, descripcion, control, icono=None, ultimo=False, **kwargs):
-        super().__init__(orientation="horizontal", spacing=14, size_hint_y=None, height=66, padding=[0, 8, 0, 8], **kwargs)
+        super().__init__(
+            orientation="horizontal",
+            spacing=dp(10),
+            padding=[0, dp(8), 0, dp(8)],
+            size_hint_y=None,
+            **kwargs,
+        )
+        self.bind(minimum_height=self.setter("height"))
         self.ultimo = ultimo
         self.control = control
+
+        # Izquierda: Ícono compacto
         if icono:
-            self.add_widget(InsigniaIcono(icono, tam=38, pos_hint={"center_y": 0.5}))
-        col = BoxLayout(orientation="vertical", spacing=2)
-        self.lbl_t = Label(text=f"[b]{titulo}[/b]", markup=True, font_size="13sp", color=tema.texto_principal, halign="left", valign="bottom")
-        self.lbl_d = Label(text=descripcion, font_size="11sp", color=tema.texto_secundario, halign="left", valign="top")
-        self.lbl_t.bind(size=self.lbl_t.setter("text_size"))
-        self.lbl_d.bind(size=self.lbl_d.setter("text_size"))
+            ico_box = BoxLayout(size_hint=(None, None), size=(dp(22), dp(22)), pos_hint={"center_y": 0.5})
+            ico_box.add_widget(InsigniaIcono(icono, tam=dp(22), pos_hint={"center_y": 0.5}))
+            self.add_widget(ico_box)
+
+        # Centro: Título y descripción sin recorte
+        col = BoxLayout(orientation="vertical", spacing=dp(2), size_hint_y=None)
+        col.bind(minimum_height=col.setter("height"))
+        self.lbl_t = _auto_label(titulo, tam_sp=12.5, rol="principal", bold=True)
+        self.lbl_d = _auto_label(descripcion, tam_sp=10.5, rol="secundario", bold=False)
         col.add_widget(self.lbl_t)
         col.add_widget(self.lbl_d)
         self.add_widget(col)
+
+        # Derecha: Interruptor centrado verticalmente
+        control.size_hint = (None, None)
         control.pos_hint = {"center_y": 0.5}
         self.add_widget(control)
+
         self.bind(pos=self._linea, size=self._linea)
 
     def _linea(self, *args):
@@ -71,20 +96,30 @@ class FilaOpcion(BoxLayout):
 
 class _PanelBase(BoxLayout):
     def __init__(self, **kwargs):
-        super().__init__(orientation="vertical", spacing=18, size_hint_y=None, **kwargs)
+        super().__init__(orientation="vertical", spacing=dp(10), size_hint_y=None, **kwargs)
         self.bind(minimum_height=self.setter("height"))
         self._cabeceras = []
         self._filas = []
         self._parrafos = []
 
-    def _tarjeta(self, titulo, subtitulo):
-        tarjeta = TarjetaBase(orientation="vertical", padding=[24, 20, 24, 14], spacing=8, size_hint_y=None)
+    def _tarjeta(self, titulo, subtitulo, spacing_enc=dp(14)):
+        tarjeta = TarjetaBase(
+            orientation="vertical",
+            padding=dp(14),
+            spacing=dp(10),
+            size_hint_y=None,
+        )
         tarjeta.bind(minimum_height=tarjeta.setter("height"))
-        enc = BoxLayout(orientation="vertical", spacing=2, size_hint_y=None, height=44)
-        lbl_t = Label(text=f"[b]{titulo}[/b]", markup=True, font_size="16sp", color=tema.texto_principal, halign="left")
-        lbl_s = Label(text=subtitulo, font_size="12sp", color=tema.texto_atenuado, halign="left")
-        lbl_t.bind(size=lbl_t.setter("text_size"))
-        lbl_s.bind(size=lbl_s.setter("text_size"))
+
+        enc = BoxLayout(
+            orientation="vertical",
+            spacing=dp(4),
+            padding=[0, 0, 0, spacing_enc - dp(10)] if spacing_enc > dp(10) else [0, 0, 0, 0],
+            size_hint_y=None,
+        )
+        enc.bind(minimum_height=enc.setter("height"))
+        lbl_t = _auto_label(titulo, tam_sp=16, rol="principal", bold=True)
+        lbl_s = _auto_label(subtitulo, tam_sp=12, rol="atenuado", bold=False)
         enc.add_widget(lbl_t)
         enc.add_widget(lbl_s)
         tarjeta.add_widget(enc)
@@ -121,14 +156,23 @@ class PanelNotificaciones(_PanelBase):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        tarjeta = self._tarjeta("Notificaciones", "Elige qué avisos quieres recibir de CENTS.")
+        tarjeta = self._tarjeta(
+            "Notificaciones",
+            "Elige qué avisos quieres recibir de CENTS.",
+            spacing_enc=dp(14),
+        )
         self._interruptores = {}
         self._filas_por_clave = {}
         for i, (clave, titulo, desc, icono) in enumerate(self.OPCIONES):
-            sw = Interruptor(activo=estado.notificaciones.get(clave, False), al_cambiar=lambda v, c=clave: self._al_cambiar(c, v))
+            sw = Interruptor(
+                activo=estado.notificaciones.get(clave, False),
+                al_cambiar=lambda v, c=clave: self._al_cambiar(c, v),
+            )
             self._interruptores[clave] = sw
-            self._filas_por_clave[clave] = self._fila(tarjeta, titulo, desc, sw, icono, ultimo=(i == len(self.OPCIONES) - 1))
-        nota = _parrafo("Los cambios se guardan automáticamente.", tam="11sp", rol="atenuado")
+            self._filas_por_clave[clave] = self._fila(
+                tarjeta, titulo, desc, sw, icono, ultimo=(i == len(self.OPCIONES) - 1)
+            )
+        nota = _auto_label("Los cambios se guardan automáticamente.", tam_sp=11, rol="atenuado")
         self._parrafos.append(nota)
         tarjeta.add_widget(nota)
         self._sincronizar()
@@ -145,7 +189,6 @@ class PanelNotificaciones(_PanelBase):
             self._sincronizar()
 
     def _sincronizar(self):
-        """Con el interruptor general apagado, las demás opciones quedan apagadas y bloqueadas (conservan su valor)."""
         general = estado.notificaciones.get("general", True)
         for clave, sw in self._interruptores.items():
             if clave == "general":
@@ -183,10 +226,10 @@ class PanelPrivacidad(_PanelBase):
         self._bloque("Política de privacidad", "Cómo tratamos y protegemos tu información.", PRIVACIDAD)
 
     def _bloque(self, titulo, subtitulo, secciones):
-        tarjeta = self._tarjeta(titulo, subtitulo)
+        tarjeta = self._tarjeta(titulo, subtitulo, spacing_enc=dp(10))
         for encabezado, cuerpo in secciones:
-            h = _parrafo(encabezado, tam="13sp", rol="principal", bold=True)
-            c = _parrafo(cuerpo, tam="12sp", rol="secundario")
+            h = _auto_label(encabezado, tam_sp=13, rol="principal", bold=True)
+            c = _auto_label(cuerpo, tam_sp=12, rol="secundario", bold=False)
             self._parrafos += [h, c]
             tarjeta.add_widget(h)
             tarjeta.add_widget(c)

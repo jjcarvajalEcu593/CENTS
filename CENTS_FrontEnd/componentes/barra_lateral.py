@@ -145,7 +145,7 @@ class MenuLateral(BoxLayout):
             bold=True,
             color=tema.texto_atenuado,
             size_hint_y=None,
-            height=26,
+            height=dp(26),
             halign="left"
         )
         self.lbl_sec.bind(size=self.lbl_sec.setter('text_size'))

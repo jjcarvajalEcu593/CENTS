@@ -136,17 +136,25 @@ class VistaGastos(ScrollView):
         ]
         for c in self.celdas_enc:
             self.enc.add_widget(c)
-        self.tarjeta.add_widget(self.enc)
         self._redibujar_enc(self.enc)
         
         # Paginación (se crea antes de cargar las filas porque estas la actualizan)
         self.paginacion = FilaPaginacion(unidad="movimientos", tamano=TAMANO_PAGINA, al_cambiar=self._al_cambiar_pagina, tam_boton=32, alto=36, padding=[8, 8, 8, 0])
         
-        # Filas
+        # Filas + Scroll horizontal para móvil
         self.caja_filas = BoxLayout(orientation="vertical", spacing=2, size_hint_y=None)
         self.caja_filas.bind(minimum_height=self.caja_filas.setter('height'))
         self._cargar_filas()
-        self.tarjeta.add_widget(self.caja_filas)
+
+        self.tabla_scroll = BoxLayout(orientation="vertical", spacing=dp(4), size_hint=(None, None), width=dp(640))
+        self.tabla_scroll.bind(minimum_height=self.tabla_scroll.setter('height'))
+        self.tabla_scroll.add_widget(self.enc)
+        self.tabla_scroll.add_widget(self.caja_filas)
+
+        scroll_tabla = ScrollView(do_scroll_x=True, do_scroll_y=False, bar_width=dp(4), scroll_type=["bars", "content"], size_hint_y=None)
+        self.tabla_scroll.bind(height=scroll_tabla.setter("height"))
+        scroll_tabla.add_widget(self.tabla_scroll)
+        self.tarjeta.add_widget(scroll_tabla)
         
         self.tarjeta.add_widget(self.paginacion)
         contenedor.add_widget(self.tarjeta)
@@ -160,10 +168,13 @@ class VistaGastos(ScrollView):
             self.filtros.orientation = "vertical"
             self.filtros.height = dp(185)
             self.in_buscar.size_hint_x = 1
+            self.tabla_scroll.size_hint_x = None
+            self.tabla_scroll.width = dp(640)
         else:
             self.filtros.orientation = "horizontal"
             self.filtros.height = dp(42)
             self.in_buscar.size_hint_x = 0.42
+            self.tabla_scroll.size_hint_x = 1
         
     def _crear_celda_enc(self, texto, size_hint_x=0.2, alineacion="left"):
         lbl = Label(text=texto, font_size="11sp", bold=True, color=tema.texto_atenuado, size_hint_x=size_hint_x, halign=alineacion)

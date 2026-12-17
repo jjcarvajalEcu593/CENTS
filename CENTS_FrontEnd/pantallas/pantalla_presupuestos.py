@@ -123,7 +123,7 @@ class VistaPresupuestos(ScrollView):
         contenedor.add_widget(fila_kpi)
         
         # 3. Sección: Límites por categoría
-        self.lbl_sec1 = Label(text="[b]Límites por categoría[/b]", markup=True, font_size="16sp", color=tema.texto_principal, size_hint_y=None, height=28, halign="left")
+        self.lbl_sec1 = Label(text="[b]Límites por categoría[/b]", markup=True, font_size="16sp", color=tema.texto_principal, size_hint_y=None, height=dp(34), halign="left")
         self.lbl_sec1.bind(size=self.lbl_sec1.setter('text_size'))
         contenedor.add_widget(self.lbl_sec1)
         
@@ -133,11 +133,11 @@ class VistaPresupuestos(ScrollView):
         contenedor.add_widget(self.cuadricula)
         
         # 4. Sección: Tus categorías
-        self.tarjeta_cat = TarjetaBase(orientation="vertical", padding=[20, 16, 20, 16], spacing=12, size_hint_y=None, height=120)
+        self.tarjeta_cat = TarjetaBase(orientation="vertical", padding=[dp(14), dp(14), dp(14), dp(14)], spacing=dp(10), size_hint_y=None)
         self.tarjeta_cat.bind(minimum_height=self.tarjeta_cat.setter('height'))
-        self.lbl_c_tit = Label(text="[b]Tus categorías[/b]", markup=True, font_size="15sp", color=tema.texto_principal, size_hint_y=None, height=20, halign="left")
+        self.lbl_c_tit = Label(text="[b]Tus categorías[/b]", markup=True, font_size="15sp", color=tema.texto_principal, size_hint_y=None, height=dp(24), halign="left")
         self.lbl_c_tit.bind(size=self.lbl_c_tit.setter('text_size'))
-        self.lbl_c_sub = Label(text="Organiza tus gastos con categorías personalizadas.", font_size="12sp", color=tema.texto_atenuado, size_hint_y=None, height=18, halign="left")
+        self.lbl_c_sub = Label(text="Organiza tus gastos con categorías personalizadas.", font_size="12sp", color=tema.texto_atenuado, size_hint_y=None, height=dp(22), halign="left")
         self.lbl_c_sub.bind(size=self.lbl_c_sub.setter('text_size'))
         self.tarjeta_cat.add_widget(self.lbl_c_tit)
         self.tarjeta_cat.add_widget(self.lbl_c_sub)
