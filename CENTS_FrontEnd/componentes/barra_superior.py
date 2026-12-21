@@ -18,6 +18,7 @@ from utilidades import nombre_mes, mes_actual
 from efectos import aplicar_efecto_boton
 from estado_app import estado
 from componentes.tarjetas import AvatarCircular
+from componentes.calendario import ModalCalendario
 
 
 class BotonCapsulaPerfil(ButtonBehavior, BoxLayout):
@@ -103,6 +104,11 @@ class BotonCapsulaPerfil(ButtonBehavior, BoxLayout):
             self.al_click()
 
 
+class PildoraFecha(ButtonBehavior, BoxLayout):
+    """Píldora clicable para abrir el calendario desde la barra superior."""
+    pass
+
+
 class BarraSuperior(BoxLayout):
     texto_titulo = StringProperty("Panel financiero")
     texto_subtitulo = StringProperty("Resumen general de tus finanzas")
@@ -132,7 +138,7 @@ class BarraSuperior(BoxLayout):
             Line(points=[self.x, self.y, self.x + self.width, self.y], width=1)
 
     def _construir_ui(self):
-        # 1. Títulos Izquierda (con botón menú en móvil)
+        # 1. Títulos Izquierda (con botón menú)
         fila_titulos = BoxLayout(orientation="horizontal", spacing=dp(8), size_hint_x=1)
         self.btn_menu = Button(
             text=glifo("menu-right"),
@@ -185,7 +191,7 @@ class BarraSuperior(BoxLayout):
         self.caja_derecha.bind(minimum_width=self._ajustar_ancho_derecha)
 
         # Píldora de fecha interactiva
-        self.pildora_fecha = BoxLayout(
+        self.pildora_fecha = PildoraFecha(
             orientation="horizontal",
             size_hint=(None, None),
             size=(dp(160), dp(40)),
@@ -193,7 +199,11 @@ class BarraSuperior(BoxLayout):
             spacing=dp(6),
             pos_hint={"center_y": 0.5},
         )
-        self.pildora_fecha.bind(pos=lambda w, *a: self._redibujar_pildora(w), size=lambda w, *a: self._redibujar_pildora(w))
+        self.pildora_fecha.bind(
+            pos=lambda w, *a: self._redibujar_pildora(w),
+            size=lambda w, *a: self._redibujar_pildora(w),
+            on_release=lambda *a: self._abrir_calendario(),
+        )
 
         self.ico_cal = Label(
             text=md_icons.get("calendar-month-outline", "📅"),
@@ -299,6 +309,12 @@ class BarraSuperior(BoxLayout):
         if self.al_click_perfil:
             self.al_click_perfil()
 
+    def _abrir_calendario(self):
+        ModalCalendario(al_elegir=self._al_elegir_fecha).open()
+
+    def _al_elegir_fecha(self, fecha):
+        self.lbl_f.text = nombre_mes((fecha.year, fecha.month))
+
     def actualizar_tema(self, *args):
         self._actualizar_fondo()
         self.lbl_titulo.color = tema.texto_principal
@@ -335,8 +351,9 @@ class BarraSuperior(BoxLayout):
             self.orientation = "horizontal"
             self.height = dp(76)
             self.padding = [dp(24), dp(12), dp(24), dp(12)]
-            self.btn_menu.width = 0
-            self.btn_menu.opacity = 0
+            self.btn_menu.width = dp(40)
+            self.btn_menu.opacity = 1
+            self.btn_menu.disabled = False
 
             self.caja_derecha.size_hint_x = None
             self.caja_derecha.height = dp(42)

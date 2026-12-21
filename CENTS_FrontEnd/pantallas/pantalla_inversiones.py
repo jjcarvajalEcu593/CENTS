@@ -10,6 +10,7 @@ from kivy.core.window import Window
 from kivy.graphics import Color, RoundedRectangle, Line
 from kivy.metrics import dp, sp
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.gridlayout import GridLayout
 from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.scrollview import ScrollView
@@ -105,19 +106,14 @@ class VistaInversiones(ScrollView):
         contenedor = BoxLayout(
             orientation="vertical",
             spacing=dp(14),
-            padding=dp(14),
+            padding=[dp(14), dp(14), dp(14), dp(48)],  # Espacio extra abajo
             size_hint_y=None,
         )
         contenedor.bind(minimum_height=contenedor.setter("height"))
 
-        # 1. Barra de Filtros y Exportar
-        self.barra_filtros = barra_filtros = BoxLayout(
-            orientation="horizontal", spacing=dp(8), size_hint_y=None, height=dp(40)
-        )
-
-        self.in_buscar = EntradaTexto(text="", hint_text="Buscar inversión o descripción...", size_hint_x=0.35)
+        # 1. Barra de Filtros y Exportar (2x2 en móvil, 1 fila en escritorio)
+        self.in_buscar = EntradaTexto(text="", hint_text="Buscar inversión o descripción...", size_hint_x=1, size_hint_y=None, height=dp(40))
         self.in_buscar.bind(text=self._al_buscar)
-        barra_filtros.add_widget(self.in_buscar)
 
         self.btn_mes = self._crear_boton_filtro()
         self.btn_ent = self._crear_boton_filtro()
@@ -126,8 +122,6 @@ class VistaInversiones(ScrollView):
         self.btn_ent.bind(on_release=lambda *a: self._abrir_menu_entidad())
         self.btn_mon.bind(on_release=lambda *a: self._abrir_menu_monto())
         self.botones_filtros = [self.btn_mes, self.btn_ent, self.btn_mon]
-        for bf in self.botones_filtros:
-            barra_filtros.add_widget(bf)
         self._actualizar_botones_filtros()
 
         self.btn_limpiar = Button(
@@ -135,11 +129,10 @@ class VistaInversiones(ScrollView):
             font_size=sp(12),
             color=tema.texto_atenuado,
             background_color=[0, 0, 0, 0],
-            size_hint=(None, None),
-            size=(dp(95), dp(36)),
+            size_hint=(1, None),
+            height=dp(38),
         )
         self.btn_limpiar.bind(on_release=lambda *a: self._limpiar_filtros())
-        barra_filtros.add_widget(self.btn_limpiar)
 
         self.btn_exportar = Button(
             text=con_icono("Exportar historial", "tray-arrow-down"),
@@ -148,17 +141,23 @@ class VistaInversiones(ScrollView):
             bold=True,
             color=tema.texto_principal,
             background_color=[0, 0, 0, 0],
-            size_hint=(None, None),
-            size=(dp(145), dp(38)),
+            size_hint=(1, None),
+            height=dp(40),
         )
         self.btn_exportar.bind(
             pos=lambda w, *a: self._redibujar_btn_contorno(w),
             size=lambda w, *a: self._redibujar_btn_contorno(w),
         )
         self.btn_exportar.bind(on_release=lambda *a: self._exportar())
-        barra_filtros.add_widget(self.btn_exportar)
 
-        contenedor.add_widget(barra_filtros)
+        # Contenedor adaptable para los filtros
+        self.barra_filtros = BoxLayout(orientation="vertical", spacing=dp(8), size_hint_y=None)
+        self.barra_filtros.bind(minimum_height=self.barra_filtros.setter("height"))
+
+        self.grid_filtros = GridLayout(cols=2, spacing=dp(8), size_hint_y=None)
+        self.grid_filtros.bind(minimum_height=self.grid_filtros.setter("height"))
+
+        contenedor.add_widget(self.barra_filtros)
 
         # 2. Tabla 1: Renta Fija
         self.tarjeta_fija = TarjetaBase(
@@ -371,14 +370,40 @@ class VistaInversiones(ScrollView):
 
     def _actualizar_responsive(self, *args):
         es_movil = Window.width < dp(700)
+        self.barra_filtros.clear_widgets()
+        self.grid_filtros.clear_widgets()
+
         if es_movil:
             self.barra_filtros.orientation = "vertical"
-            self.barra_filtros.height = dp(220)
             self.in_buscar.size_hint_x = 1
+            self.barra_filtros.add_widget(self.in_buscar)
+
+            # Cuadrícula 2x2: [Este mes | Entidad] / [Monto | Limpiar filtros]
+            self.grid_filtros.cols = 2
+            for w in (self.btn_mes, self.btn_ent, self.btn_mon, self.btn_limpiar):
+                w.size_hint_x = 1
+                self.grid_filtros.add_widget(w)
+            self.barra_filtros.add_widget(self.grid_filtros)
+
+            # Exportar historial a todo lo ancho debajo
+            self.btn_exportar.size_hint_x = 1
+            self.barra_filtros.add_widget(self.btn_exportar)
         else:
             self.barra_filtros.orientation = "horizontal"
-            self.barra_filtros.height = dp(40)
             self.in_buscar.size_hint_x = 0.35
+            self.barra_filtros.add_widget(self.in_buscar)
+
+            for w in (self.btn_mes, self.btn_ent, self.btn_mon):
+                w.size_hint_x = None
+                self.barra_filtros.add_widget(w)
+
+            self.btn_limpiar.size_hint_x = None
+            self.btn_limpiar.width = dp(95)
+            self.barra_filtros.add_widget(self.btn_limpiar)
+
+            self.btn_exportar.size_hint_x = None
+            self.btn_exportar.width = dp(145)
+            self.barra_filtros.add_widget(self.btn_exportar)
 
     def _crear_celda_enc(self, texto, ancho_dp, alineacion="left"):
         lbl = Label(
@@ -467,7 +492,8 @@ class VistaInversiones(ScrollView):
             b.bold = activo
             b.color = tema.primario if activo else tema.texto_secundario
             b.texture_update()
-            b.width = max(dp(105), b.texture_size[0] + dp(34))
+            if Window.width >= dp(700):
+                b.width = max(dp(105), b.texture_size[0] + dp(34))
             self._redibujar_btn_filtro(b)
 
     def _abrir_menu_mes(self):

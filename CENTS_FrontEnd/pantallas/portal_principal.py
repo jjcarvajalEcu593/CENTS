@@ -7,6 +7,7 @@ y el conmutador de pantallas y modales.
 from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.floatlayout import FloatLayout
+from kivy.uix.scrollview import ScrollView
 from kivy.graphics import Color, Rectangle
 from kivy.animation import Animation
 from kivy.core.window import Window
@@ -53,8 +54,12 @@ class PantallaPortalPrincipal(Screen):
         self.barra_superior.al_click_perfil = lambda: self.navegar_a("perfil")
         panel_derecho.add_widget(self.barra_superior)
         
-        # Contenedor de la vista activa
-        self.contenedor_vistas = BoxLayout(orientation="vertical")
+        # Contenedor de la vista activa con espacio extra abajo
+        self.contenedor_vistas = BoxLayout(
+            orientation="vertical",
+            size_hint=(1, 1),
+            padding=[0, 0, 0, dp(24)],
+        )
         panel_derecho.add_widget(self.contenedor_vistas)
         self.raiz.add_widget(panel_derecho)
 
@@ -62,6 +67,7 @@ class PantallaPortalPrincipal(Screen):
         self.barra_lateral = MenuLateral()
         self.barra_lateral.al_navegar = self.navegar_a
         self.barra_lateral.al_mostrar_consejos = self.mostrar_dialogo_consejos
+        self.barra_lateral.al_cerrar = self.cerrar_menu_lateral
         self.raiz.add_widget(self.barra_lateral)
         self.add_widget(self.raiz)
         self._ancho_barra_lateral = self.barra_lateral.width
@@ -127,9 +133,12 @@ class PantallaPortalPrincipal(Screen):
         self.vista_activa_nombre = nombre_vista
         self.contenedor_vistas.clear_widgets()
         self.contenedor_vistas.add_widget(self.vistas[nombre_vista])
+
         
         if nombre_vista in ["inicio", "ingresos", "gastos", "presupuestos", "inversiones", "configuracion"]:
             self.barra_lateral.establecer_activo(nombre_vista)
+            if Window.width < dp(700):      # <-- AGREGAR ESTO
+                self.cerrar_menu_lateral()  # <-- AGREGAR ESTO
             
         # Encabezados y botones de acción
         if nombre_vista == "inicio":
@@ -227,16 +236,46 @@ class PantallaPortalPrincipal(Screen):
         self.manager.current = "login"
         mostrar_aviso("Sesión cerrada", "info")
 
+    def cerrar_menu_lateral(self):
+        ancho = self._ancho_barra_lateral or dp(250)
+        if not self._menu_esta_abierto():
+            return
+        Animation(x=-ancho, opacity=0, duration=0.18, t="out_quad").start(self.barra_lateral)
+        self.barra_superior.actualizar_icono_menu(False)
+        # En escritorio expande el panel derecho para ocupar toda la pantalla
+        if Window.width >= dp(700):
+            Animation(x=0, width=Window.width, duration=0.18, t="out_quad").start(self.panel_derecho)
+
+    def _menu_esta_abierto(self):
+        return self.barra_lateral.x >= -dp(10) and self.barra_lateral.opacity > 0.5
+
     def alternar_menu_lateral(self):
         ancho = self._ancho_barra_lateral or dp(250)
-        abierto = self.barra_lateral.x >= -dp(10) and self.barra_lateral.opacity > 0.5
+        abierto = self._menu_esta_abierto()
         if abierto:
-            Animation(x=-ancho, opacity=0, duration=0.18, t="out_quad").start(self.barra_lateral)
+            self.cerrar_menu_lateral()
         else:
             self.barra_lateral.width = ancho
             Animation(x=0, opacity=1, duration=0.18, t="out_quad").start(self.barra_lateral)
-        self.barra_superior.actualizar_icono_menu(not abierto)
+            self.barra_superior.actualizar_icono_menu(True)
+            # En escritorio recorre el panel derecho para no quedar tapado
+            if Window.width >= dp(700):
+                Animation(
+                    x=ancho,
+                    width=max(dp(300), Window.width - ancho),
+                    duration=0.18,
+                    t="out_quad",
+                ).start(self.panel_derecho)
 
+    def on_touch_down(self, touch):
+        # Si estamos en móvil, el menú está abierto y se toca fuera de la barra lateral, se cierra
+        es_movil = Window.width < dp(700)
+        if es_movil and self._menu_esta_abierto():
+            if not self.barra_lateral.collide_point(*touch.pos):
+                self.cerrar_menu_lateral()
+                return True
+        return super().on_touch_down(touch)
+    
     def _actualizar_responsive(self, *args):
         es_movil = Window.width < dp(700)
         ancho = self._ancho_barra_lateral or dp(250)

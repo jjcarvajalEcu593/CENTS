@@ -32,9 +32,9 @@ from kivy.config import Config
 
 if platform != "android":
     Config.set('graphics', 'width', '1280')
-    Config.set('graphics', 'height', '760')
+    Config.set('graphics', 'height', '680')
     Config.set('graphics', 'minimum_width', '1024')
-    Config.set('graphics', 'minimum_height', '640')
+    Config.set('graphics', 'minimum_height', '580')
     Config.set('graphics', 'resizable', '1')
     Config.set('input', 'mouse', 'mouse,multitouch_on_demand')
 

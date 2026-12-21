@@ -115,13 +115,14 @@ class MenuLateral(BoxLayout):
     """Barra lateral fija de navegación."""
     al_navegar = ObjectProperty(None)
     al_mostrar_consejos = ObjectProperty(None)
+    al_cerrar = ObjectProperty(None)
 
     def __init__(self, **kwargs):
         super().__init__(
             orientation="vertical",
             size_hint=(None, 1),
             width=dp(250),
-            padding=dp(12),
+            padding=[dp(12), dp(12), dp(12), dp(28)],
             spacing=dp(12),
             **kwargs,
         )
@@ -166,6 +167,25 @@ class MenuLateral(BoxLayout):
             halign="left",
             valign="middle",
         )
+
+        # Botón triángulo dentro de la barra lateral para cerrarla
+        self.btn_cerrar_menu = Button(
+            text=md_icons.get("menu-left", "◀"),
+            font_name="Icons",
+            font_size=sp(24),
+            size_hint=(None, None),
+            size=(dp(36), dp(36)),
+            pos_hint={"center_y": 0.5},
+            background_normal="",
+            background_down="",
+            background_color=[0, 0, 0, 0],
+            color=tema.primario,
+        )
+        self.btn_cerrar_menu.bind(
+            on_release=lambda *a: self.al_cerrar() if self.al_cerrar else None
+        )
+        caja_logo.add_widget(self.btn_cerrar_menu)
+
         self.lbl_cents.bind(size=self.lbl_cents.setter("text_size"))
         caja_logo.add_widget(self.lbl_cents)
         self.add_widget(caja_logo)
