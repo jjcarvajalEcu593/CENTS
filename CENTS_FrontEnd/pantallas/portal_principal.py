@@ -8,13 +8,17 @@ from kivy.uix.screenmanager import Screen
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.scrollview import ScrollView
-from kivy.graphics import Color, Rectangle
+from kivy.uix.behaviors import ButtonBehavior
+from kivy.uix.label import Label
+from kivy.graphics import Color, Rectangle, Ellipse, RoundedRectangle, Line
+
+from kivy.uix.button import Button
 from kivy.animation import Animation
 from kivy.core.window import Window
 from kivy.metrics import dp
 from tema import tema
 from estado_app import estado
-from iconos import con_icono
+from iconos import con_icono, glifo
 import i18n
 import sesion
 from servicios import auth as servicio_auth
@@ -31,6 +35,36 @@ from pantallas.pantalla_inversiones import VistaInversiones
 from pantallas.pantalla_perfil import VistaMiPerfil, VistaEditarPerfil, VistaCambiarContrasena
 from pantallas.pantalla_configuracion import VistaConfiguracion
 
+
+class BotonScrollCircular(ButtonBehavior, Label):
+    """Botón flotante compacto para subir o bajar sin tapar contenido."""
+    def __init__(self, nombre_icono="chevron-down", al_presionar=None, **kwargs):
+        super().__init__(
+            text=glifo(nombre_icono),
+            font_name="Icons",
+            font_size=dp(18),
+            color=tema.texto_principal,
+            size_hint=(None, None),
+            size=(dp(30), dp(34)),
+            **kwargs,
+        )
+        self.bind(pos=self._dibujar, size=self._dibujar, state=self._dibujar)
+        tema.enlazar_modo(self._dibujar)
+        if al_presionar:
+            self.bind(on_release=lambda *a: al_presionar())
+
+    def _dibujar(self, *args):
+        self.color = tema.primario if self.state == "down" else tema.texto_principal
+        self.canvas.before.clear()
+        r, g, b, _ = tema.fondo_tarjeta
+        alpha = 0.92 if self.state == "down" else 0.72
+        with self.canvas.before:
+            Color(r, g, b, alpha)
+            RoundedRectangle(pos=self.pos, size=self.size, radius=[dp(10)])
+            br, bg, bb, _ = tema.borde
+            Color(br, bg, bb, 0.8)
+            Line(rounded_rectangle=(self.x, self.y, self.width, self.height, dp(10)), width=1)
+
 class PantallaPortalPrincipal(Screen):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -44,7 +78,9 @@ class PantallaPortalPrincipal(Screen):
             Rectangle(pos=self.raiz.pos, size=self.raiz.size)
         self.raiz.bind(pos=lambda w, *a: self._redibujar_raiz(w), size=lambda w, *a: self._redibujar_raiz(w))
         tema.enlazar_modo(self.al_cambiar_modo_global)
-        
+
+
+    
         # 1. Panel Derecho (Barra Superior + Contenido)
         self.panel_derecho = panel_derecho = BoxLayout(orientation="vertical", size_hint=(1, 1))
         
@@ -98,9 +134,29 @@ class PantallaPortalPrincipal(Screen):
                 al_cancelar=lambda: self.navegar_a(self._origen_clave)
             )
         }
-        
+
+        # Controles flotantes delgados para subir/bajar pegados al borde derecho
+        self.caja_scroll = BoxLayout(
+            orientation="vertical",
+            spacing=dp(4),
+            size_hint=(None, None),
+            size=(dp(30), dp(72)),
+            pos_hint={"right": 0.992, "y": 0.08},
+        )
+        self.btn_subir = BotonScrollCircular("chevron-up", al_presionar=lambda: self._mover_scroll(0.35))
+        self.btn_bajar = BotonScrollCircular("chevron-down", al_presionar=lambda: self._mover_scroll(-0.35))
+        self.caja_scroll.add_widget(self.btn_subir)
+        self.caja_scroll.add_widget(self.btn_bajar)
+        self.raiz.add_widget(self.caja_scroll)
+
         self.navegar_a("inicio")
-        
+
+    def _mover_scroll(self, delta):
+        vista = self.vistas.get(self.vista_activa_nombre)
+        if isinstance(vista, ScrollView):
+            nuevo_y = max(0.0, min(1.0, vista.scroll_y + delta))
+            Animation(scroll_y=nuevo_y, duration=0.18, t="out_quad").start(vista)
+    
     def _redibujar_raiz(self, w):
         w.canvas.before.clear()
         with w.canvas.before:

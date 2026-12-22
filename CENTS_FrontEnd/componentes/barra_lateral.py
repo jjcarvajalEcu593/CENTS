@@ -3,7 +3,8 @@ CENTS - Barra Lateral de Navegación (Sidebar)
 Navegación profesional estilo SaaS con iconos nativos Material Design
 y adaptación dinámica a Modo Claro y Modo Oscuro.
 """
-
+import os
+from kivy.uix.image import Image
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.button import Button
 from kivy.uix.label import Label
@@ -16,7 +17,10 @@ from kivymd.icon_definitions import md_icons
 from tema import tema
 from iconos import con_icono
 from efectos import aplicar_efecto_boton
-from componentes.tarjetas import AvatarCircular
+
+RUTA_LOGOC = os.path.normpath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "logoc.png")
+)
 
 
 def _auto_label(texto, tam_sp=11, color=None, bold=False, markup=False, halign="left", valign="top"):
@@ -51,7 +55,6 @@ class BotonElementoMenu(ButtonBehavior, BoxLayout):
         self.clave_icono = clave_icono
         self.pantalla_destino = destino
 
-        # Icono cuadrado fijo centrado verticalmente
         self.ico = Label(
             text=md_icons.get(clave_icono, "●"),
             font_name="Icons",
@@ -65,7 +68,6 @@ class BotonElementoMenu(ButtonBehavior, BoxLayout):
         self.ico.bind(size=self.ico.setter("text_size"))
         self.add_widget(self.ico)
 
-        # Etiqueta de texto
         self.lbl = Label(
             text=texto,
             font_size=sp(13),
@@ -140,24 +142,26 @@ class MenuLateral(BoxLayout):
             Line(points=[self.x + self.width, self.y, self.x + self.width, self.y + self.height], width=1)
 
     def _color_sec(self):
-        return tema.texto_atenuado if tema.modo == "oscuro" else (0.392, 0.455, 0.545, 1)  # #64748B
+        return tema.texto_atenuado if tema.modo == "oscuro" else (0.392, 0.455, 0.545, 1)
 
     def _construir_ui(self):
-        # 1. Logotipo: [C] CENTS
+        # 1. Logotipo: CENTS
         caja_logo = BoxLayout(
             orientation="horizontal",
-            spacing=dp(12),
-            padding=[dp(4), dp(8), dp(4), dp(4)],
+            spacing=dp(10),
+            padding=[dp(2), dp(6), dp(4), dp(4)],
             size_hint_y=None,
-            height=dp(52),
+            height=dp(58),
         )
-        self.logo_avatar = AvatarCircular(
-            texto="C",
-            diametro=dp(38),
-            color_fondo=[0.145, 0.388, 0.922, 1],
+        self.logo_img = Image(
+            source=RUTA_LOGOC,
+            size_hint=(None, None),
+            size=(dp(48), dp(48)),
+            allow_stretch=True,
+            keep_ratio=True,
             pos_hint={"center_y": 0.5},
         )
-        caja_logo.add_widget(self.logo_avatar)
+        caja_logo.add_widget(self.logo_img)
 
         self.lbl_cents = Label(
             text="[b]CENTS[/b]",
@@ -167,30 +171,11 @@ class MenuLateral(BoxLayout):
             halign="left",
             valign="middle",
         )
-
-        # Botón triángulo dentro de la barra lateral para cerrarla
-        self.btn_cerrar_menu = Button(
-            text=md_icons.get("menu-left", "◀"),
-            font_name="Icons",
-            font_size=sp(24),
-            size_hint=(None, None),
-            size=(dp(36), dp(36)),
-            pos_hint={"center_y": 0.5},
-            background_normal="",
-            background_down="",
-            background_color=[0, 0, 0, 0],
-            color=tema.primario,
-        )
-        self.btn_cerrar_menu.bind(
-            on_release=lambda *a: self.al_cerrar() if self.al_cerrar else None
-        )
-        caja_logo.add_widget(self.btn_cerrar_menu)
-
         self.lbl_cents.bind(size=self.lbl_cents.setter("text_size"))
         caja_logo.add_widget(self.lbl_cents)
         self.add_widget(caja_logo)
 
-        # 2. Encabezado de Sección: MENÚ PRINCIPAL (sin recortes arriba)
+        # 2. Encabezado de Sección: MENÚ PRINCIPAL
         caja_sec = BoxLayout(
             orientation="vertical",
             padding=[dp(14), dp(8), dp(14), dp(4)],
@@ -201,7 +186,7 @@ class MenuLateral(BoxLayout):
         caja_sec.add_widget(self.lbl_sec)
         self.add_widget(caja_sec)
 
-        # 3. Lista de Opciones de Navegación con Material Design Icons
+        # 3. Lista de Opciones de Navegación
         elementos = [
             ("Inicio", "view-dashboard-outline", "inicio"),
             ("Ingresos", "cash-plus", "ingresos"),
@@ -221,11 +206,9 @@ class MenuLateral(BoxLayout):
             contenedor_nav.add_widget(btn)
 
         self.add_widget(contenedor_nav)
-
-        # Espaciador flexible
         self.add_widget(Widget())
 
-        # 4. Tarjeta Inferior: Consejo del día (todo contenido dentro del mismo padding)
+        # 4. Tarjeta Inferior: Consejo del día
         self.tarjeta_consejo = BoxLayout(
             orientation="vertical",
             size_hint_y=None,

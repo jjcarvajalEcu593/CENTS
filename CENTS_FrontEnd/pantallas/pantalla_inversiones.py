@@ -88,7 +88,17 @@ def _auto_label(texto, tam_sp=12, color=None, bold=False, markup=False, halign="
 
 class VistaInversiones(ScrollView):
     def __init__(self, **kwargs):
-        super().__init__(do_scroll_x=False, **kwargs)
+        super().__init__(
+            do_scroll_x=False,
+            do_scroll_y=True,
+            bar_width=dp(10),
+            bar_margin=dp(2),
+            scroll_type=["bars", "content"],
+            bar_color=[0.23, 0.51, 0.96, 0.85],          # Azul visible
+            bar_inactive_color=[0.55, 0.60, 0.68, 0.45], # Gris visible
+            scroll_wheel_distance=dp(55),                # Rueda del mouse más ágil
+            **kwargs,
+        )
         self.filtro_busqueda = ""
         self.filtro_mes = None
         self.filtro_entidad = None

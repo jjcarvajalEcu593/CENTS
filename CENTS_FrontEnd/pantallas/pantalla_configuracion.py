@@ -289,8 +289,19 @@ class VistaConfiguracion(ScrollView):
         col_idm.add_widget(self._crear_etiqueta("IDIOMA"))
         fila_idm_btn = BoxLayout(orientation="horizontal", spacing=dp(8), size_hint_y=None, height=dp(40))
         self.botones_idm = []
-        for l in ["Español (ES)", "English (EN)", "Português (PT)"]:
-            b = BotonPildora(texto=l, activo=(l == self.idioma_seleccionado))
+        idiomas = [
+            ("Español (ES)", 0.31),
+            ("English (EN)", 0.31),
+            ("Português (PT)", 0.38),
+        ]
+        for l, ancho in idiomas:
+            b = BotonPildora(
+                texto=l,
+                activo=(l == self.idioma_seleccionado),
+                size_hint_x=ancho,
+                padding=[dp(6), 0],
+                font_size=sp(11),
+            )
             b.bind(on_release=lambda btn, lng=l: self._seleccionar_idioma(lng))
             self.botones_idm.append((b, l))
             fila_idm_btn.add_widget(b)

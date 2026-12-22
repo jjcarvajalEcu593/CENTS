@@ -52,10 +52,24 @@ def elegir_foto():
         estado.establecer_foto(ruta)
 
 
-def elegir_comprobante():
-    """Pide un comprobante (PNG, JPG o PDF) y devuelve su ruta ('' si se cancela)."""
+def elegir_comprobante(on_elegir=None):
+    """Pide un comprobante (PNG, JPG o PDF). En Android usa plyer; en escritorio usa tkinter."""
     if _es_android():
-        Logger.info("CENTS: selector de archivos no disponible en Android sin proveedor nativo.")
+        def _abrir():
+            try:
+                from plyer import filechooser
+                filechooser.open_file(
+                    title="Adjuntar comprobante",
+                    filters=[("Comprobantes", "*.png", "*.jpg", "*.jpeg", "*.pdf")],
+                    on_selection=lambda sel: Clock.schedule_once(
+                        lambda dt: on_elegir(sel[0]) if (sel and on_elegir) else None
+                    ),
+                )
+            except Exception as e:
+                Logger.warning(f"CENTS: error al abrir archivos en Android ({e})")
+                mostrar_aviso("No se pudo abrir el selector de archivos.", "error")
+
+        _con_permisos_android(_abrir)
         return ""
     try:
         import tkinter as tk
@@ -69,6 +83,8 @@ def elegir_comprobante():
             filetypes=[("Comprobantes", "*.png *.jpg *.jpeg *.pdf")],
         )
         raiz.destroy()
+        if ruta and on_elegir:
+            on_elegir(ruta)
         return ruta or ""
     except (ImportError, Exception) as e:
         Logger.warning(f"CENTS: no se pudo abrir el selector de archivos ({e})")

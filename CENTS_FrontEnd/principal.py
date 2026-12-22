@@ -51,6 +51,7 @@ from servicios.sincronizador import activar_datos
 from pantallas.pantallas_autenticacion import PantallaLogin, PantallaRegistro, PantallaRecuperarContrasena
 from pantallas.portal_principal import PantallaPortalPrincipal
 
+
 class AplicacionCents(MDApp):
     def build(self):
         instalar_efectos()  # hover/pulsacion animados en todos los botones (antes de crear widgets)

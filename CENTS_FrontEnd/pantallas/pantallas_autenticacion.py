@@ -172,12 +172,12 @@ class PantallaLogin(Screen):
         panel_der.add_widget(Widget(size_hint_y=0.15))
 
         encabezado = BoxLayout(orientation="vertical", spacing=dp(4), size_hint_y=None, height=dp(64))
-        lbl_t = Label(text="[b]Bienvenido de nuevo[/b]", markup=True, font_size=sp(24), color=tema.texto_principal, halign="left")
-        lbl_t.bind(size=lbl_t.setter("text_size"))
-        lbl_sub = Label(text="Ingresa a tu cuenta para continuar.", font_size=sp(13.5), color=tema.texto_secundario, halign="left")
-        lbl_sub.bind(size=lbl_sub.setter("text_size"))
-        encabezado.add_widget(lbl_t)
-        encabezado.add_widget(lbl_sub)
+        self.lbl_t = Label(text="[b]Bienvenido de nuevo[/b]", markup=True, font_size=sp(24), color=tema.texto_principal, halign="left")
+        self.lbl_t.bind(size=self.lbl_t.setter("text_size"))
+        self.lbl_sub = Label(text="Ingresa a tu cuenta para continuar.", font_size=sp(13.5), color=tema.texto_secundario, halign="left")
+        self.lbl_sub.bind(size=self.lbl_sub.setter("text_size"))
+        encabezado.add_widget(self.lbl_t)
+        encabezado.add_widget(self.lbl_sub)
         panel_der.add_widget(encabezado)
 
         formulario = BoxLayout(orientation="vertical", spacing=dp(12), size_hint_y=None)
@@ -192,7 +192,7 @@ class PantallaLogin(Screen):
         self.in_clave = EntradaTexto(hint_text="Ingresa tu contraseña", password=True)
         self.in_clave.bind(on_text_validate=lambda *a: self.iniciar_sesion())
         fila_clave.add_widget(self.in_clave)
-        btn_ojo = Button(
+        self.btn_ojo = btn_ojo = Button(
             text="Ver",
             font_size=sp(12),
             bold=True,
@@ -205,7 +205,7 @@ class PantallaLogin(Screen):
 
         def _alternar_clave(*_):
             self.in_clave.password = not self.in_clave.password
-            btn_ojo.text = "Ver" if self.in_clave.password else "Ocultar"
+            self.btn_ojo.text = "Ver" if self.in_clave.password else "Ocultar"
 
         btn_ojo.bind(on_release=_alternar_clave)
         fila_clave.add_widget(btn_ojo)
@@ -228,7 +228,7 @@ class PantallaLogin(Screen):
         panel_der.add_widget(formulario)
 
         pie = BoxLayout(orientation="horizontal", spacing=dp(6), size_hint_y=None, height=dp(36), pos_hint={"center_x": 0.5})
-        lbl_no_cuenta = Label(text="¿Todavía no tienes una cuenta?", font_size=sp(12.5), color=tema.texto_secundario, size_hint=(None, 1))
+        self.lbl_no_cuenta = lbl_no_cuenta = Label(text="¿Todavía no tienes una cuenta?", font_size=sp(12.5), color=tema.texto_secundario, size_hint=(None, 1))
         lbl_no_cuenta.bind(texture_size=lambda *a: setattr(lbl_no_cuenta, "width", lbl_no_cuenta.texture_size[0]))
 
         btn_registro = Button(
@@ -276,6 +276,13 @@ class PantallaLogin(Screen):
         with w.canvas.before:
             Color(*tema.fondo_tarjeta)
             Rectangle(pos=w.pos, size=w.size)
+        if hasattr(self, "lbl_t"):
+            self.lbl_t.color = tema.texto_principal
+            self.lbl_sub.color = tema.texto_secundario
+            self.lbl_no_cuenta.color = tema.texto_secundario
+        if hasattr(self, "btn_ojo"):
+            self.btn_ojo.background_color = tema.fondo_sutil
+            self.btn_ojo.color = tema.primario
 
     def on_pre_enter(self, *args):
         self.in_clave.text = ""
@@ -328,12 +335,12 @@ class PantallaRegistro(Screen):
         tema.bind(modo=lambda *a: self._redibujar_der(panel_der))
 
         encabezado = BoxLayout(orientation="vertical", spacing=dp(4), size_hint_y=None, height=dp(58))
-        lbl_t = Label(text="[b]Crear una cuenta[/b]", markup=True, font_size=sp(24), color=tema.texto_principal, halign="left")
-        lbl_t.bind(size=lbl_t.setter("text_size"))
-        lbl_sub = Label(text="Regístrate para comenzar a organizar tu dinero.", font_size=sp(13), color=tema.texto_secundario, halign="left")
-        lbl_sub.bind(size=lbl_sub.setter("text_size"))
-        encabezado.add_widget(lbl_t)
-        encabezado.add_widget(lbl_sub)
+        self.lbl_t = Label(text="[b]Crear una cuenta[/b]", markup=True, font_size=sp(24), color=tema.texto_principal, halign="left")
+        self.lbl_t.bind(size=self.lbl_t.setter("text_size"))
+        self.lbl_sub = Label(text="Regístrate para comenzar a organizar tu dinero.", font_size=sp(13), color=tema.texto_secundario, halign="left")
+        self.lbl_sub.bind(size=self.lbl_sub.setter("text_size"))
+        encabezado.add_widget(self.lbl_t)
+        encabezado.add_widget(self.lbl_sub)
         panel_der.add_widget(encabezado)
 
         desplazable = ScrollView(size_hint=(1, 1), do_scroll_x=False)
@@ -419,6 +426,9 @@ class PantallaRegistro(Screen):
         with w.canvas.before:
             Color(*tema.fondo_tarjeta)
             Rectangle(pos=w.pos, size=w.size)
+        if hasattr(self, "lbl_t"):
+            self.lbl_t.color = tema.texto_principal
+            self.lbl_sub.color = tema.texto_secundario
 
     def registrar(self):
         nombre, correo = self.in_nombre.text.strip(), self.in_correo.text.strip()
@@ -495,12 +505,12 @@ class PantallaRecuperarContrasena(Screen):
         panel_der.add_widget(env_fl)
 
         encabezado = BoxLayout(orientation="vertical", spacing=dp(4), size_hint_y=None, height=dp(58))
-        lbl_t = Label(text="[b]Recuperar contraseña[/b]", markup=True, font_size=sp(22), color=tema.texto_principal, halign="center")
-        lbl_t.bind(size=lbl_t.setter("text_size"))
-        lbl_sub = Label(text="Te enviaremos un enlace para restablecer tu acceso.", font_size=sp(12.5), color=tema.texto_secundario, halign="center")
-        lbl_sub.bind(size=lbl_sub.setter("text_size"))
-        encabezado.add_widget(lbl_t)
-        encabezado.add_widget(lbl_sub)
+        self.lbl_t = Label(text="[b]Recuperar contraseña[/b]", markup=True, font_size=sp(22), color=tema.texto_principal, halign="center")
+        self.lbl_t.bind(size=self.lbl_t.setter("text_size"))
+        self.lbl_sub = Label(text="Te enviaremos un enlace para restablecer tu acceso.", font_size=sp(12.5), color=tema.texto_secundario, halign="center")
+        self.lbl_sub.bind(size=self.lbl_sub.setter("text_size"))
+        encabezado.add_widget(self.lbl_t)
+        encabezado.add_widget(self.lbl_sub)
         panel_der.add_widget(encabezado)
 
         formulario = BoxLayout(orientation="vertical", spacing=dp(12), size_hint_y=None)
@@ -568,6 +578,9 @@ class PantallaRecuperarContrasena(Screen):
         with w.canvas.before:
             Color(*tema.fondo_tarjeta)
             Rectangle(pos=w.pos, size=w.size)
+        if hasattr(self, "lbl_t"):
+            self.lbl_t.color = tema.texto_principal
+            self.lbl_sub.color = tema.texto_secundario
 
     def enviar(self):
         correo = self.in_correo.text.strip()
