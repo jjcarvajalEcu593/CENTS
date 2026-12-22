@@ -43,11 +43,39 @@ def _con_permisos_android(accion):
         Logger.warning(f"CENTS: no se pudieron pedir permisos ({e})")
         accion()
 
+def _procesar_foto_elegida(ruta):
+    """Valida el tamaño máximo (5 MB) y establece la foto de perfil."""
+    if not ruta:
+        return
+    try:
+        if os.path.exists(ruta) and os.path.getsize(ruta) > LIMITE_BYTES:
+            mostrar_aviso("La imagen supera los 5 MB. Elige una más liviana.", "error")
+            return
+    except Exception as e:
+        Logger.warning(f"CENTS: no se pudo leer el tamaño de la foto ({e})")
+    estado.establecer_foto(ruta)
+
+
 def elegir_foto():
     """Pide una imagen PNG/JPG (máx. 5 MB) y la establece como foto de perfil."""
     if _es_android():
-        Logger.info("CENTS: selector gráfico de fotos no disponible en Android sin proveedor nativo.")
+        def _abrir():
+            try:
+                from plyer import filechooser
+                filechooser.open_file(
+                    title="Elegir foto de perfil",
+                    filters=[("Imágenes PNG o JPG", "*.png", "*.jpg", "*.jpeg")],
+                    on_selection=lambda sel: Clock.schedule_once(
+                        lambda dt: _procesar_foto_elegida(sel[0]) if sel else None
+                    ),
+                )
+            except Exception as e:
+                Logger.warning(f"CENTS: error al abrir galería en Android ({e})")
+                mostrar_aviso("No se pudo abrir la galería.", "error")
+
+        _con_permisos_android(_abrir)
         return
+
     ruta = ""
     try:
         import tkinter as tk
@@ -67,8 +95,10 @@ def elegir_foto():
     except (ImportError, Exception) as e:
         Logger.warning(f"CENTS: no se pudo abrir el selector de fotos ({e})")
         return
+
     if ruta:
         estado.establecer_foto(ruta)
+
 
 
 def elegir_comprobante(on_elegir=None):
