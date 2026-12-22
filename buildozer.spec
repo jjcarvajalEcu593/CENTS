@@ -14,7 +14,8 @@ version = 1.0.0
 requirements = python3,kivy==2.3.1,kivymd==1.2.0,pillow,plyer,pyjnius,flask,werkzeug,jinja2,itsdangerous,click,blinker,markupsafe
 orientation = all
 fullscreen = 0
-android.permissions = INTERNET,READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE,READ_MEDIA_IMAGES
+android.permissions = INTERNET,CAMERA,READ_EXTERNAL_STORAGE,WRITE_EXTERNAL_STORAGE,READ_MEDIA_IMAGES
+
 
 android.api = 33
 android.minapi = 21
@@ -26,5 +27,5 @@ android.skip_update = True
 
 [buildozer]
 
-log_level = 1
+log_level = 2
 warn_on_root = 1
