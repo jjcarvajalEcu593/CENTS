@@ -1,9 +1,10 @@
 """
-CENTS - Selector de foto de perfil y comprobantes.
+CENTS - Selector de foto de perfil, cámara y comprobantes.
 En escritorio usa tkinter; en Android o entornos sin tkinter falla de forma segura sin cerrar la app.
 """
 import os
 import sys
+import tempfile
 
 _dir_raiz = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _dir_raiz not in sys.path:
@@ -28,22 +29,24 @@ def _es_android():
         return False
 
 
-def _con_permisos_android(accion):
-    """Pide permisos de lectura en Android (incluye Android 13+) y luego ejecuta `accion()`."""
+def _con_permisos_android(accion, incluir_camara=False):
+    """Pide permisos en Android (incluye Android 13+ y cámara opcional) y ejecuta `accion()`."""
     try:
         from android.permissions import Permission, request_permissions
 
         permisos = [Permission.READ_EXTERNAL_STORAGE]
         if hasattr(Permission, "READ_MEDIA_IMAGES"):
             permisos.append(Permission.READ_MEDIA_IMAGES)
+        if incluir_camara and hasattr(Permission, "CAMERA"):
+            permisos.append(Permission.CAMERA)
 
         def _callback(permissions, grants):
-            Clock.schedule_once(lambda dt: accion())
+            Clock.schedule_once(lambda dt: accion(), 0)
 
         request_permissions(permisos, _callback)
     except Exception as e:
         Logger.warning(f"CENTS: no se pudieron pedir permisos ({e})")
-        accion()
+        Clock.schedule_once(lambda dt: accion(), 0)
 
 
 def _procesar_foto_elegida(ruta):
@@ -70,14 +73,18 @@ def elegir_foto():
                     title="Elegir foto de perfil",
                     filters=[("Imágenes PNG o JPG", "*.png", "*.jpg", "*.jpeg")],
                     on_selection=lambda sel: Clock.schedule_once(
-                        lambda dt: _procesar_foto_elegida(sel[0]) if sel else None
+                        lambda dt, s=sel: _procesar_foto_elegida(s[0]) if s else None,
+                        0,
                     ),
                 )
             except Exception as e:
                 Logger.warning(f"CENTS: error al abrir galería en Android ({e})")
-                mostrar_aviso("No se pudo abrir la galería.", "error")
+                Clock.schedule_once(
+                    lambda dt: mostrar_aviso("No se pudo abrir la galería.", "error"),
+                    0,
+                )
 
-        _con_permisos_android(_abrir)
+        _con_permisos_android(_abrir, incluir_camara=False)
         return
 
     ruta = ""
@@ -109,6 +116,36 @@ def elegir_foto():
         estado.establecer_foto(ruta)
 
 
+def tomar_foto_camara():
+    """Abre la cámara en Android para tomar la foto de perfil."""
+    if not _es_android():
+        mostrar_aviso("La cámara directa solo está disponible en Android.", "info")
+        return
+
+    def _capturar():
+        try:
+            from plyer import camera
+
+            destino = os.path.join(tempfile.gettempdir(), "cents_perfil.jpg")
+
+            def _on_complete(filepath):
+                ruta_final = filepath or (destino if os.path.exists(destino) else "")
+                Clock.schedule_once(
+                    lambda dt, r=ruta_final: _procesar_foto_elegida(r),
+                    0,
+                )
+
+            camera.take_picture(filename=destino, on_complete=_on_complete)
+        except Exception as e:
+            Logger.warning(f"CENTS: error al abrir cámara en Android ({e})")
+            Clock.schedule_once(
+                lambda dt: mostrar_aviso("No se pudo abrir la cámara.", "error"),
+                0,
+            )
+
+    _con_permisos_android(_capturar, incluir_camara=True)
+
+
 def elegir_comprobante(on_elegir=None):
     """Pide un comprobante (PNG, JPG o PDF). En Android usa plyer; en escritorio usa tkinter."""
     if _es_android():
@@ -120,14 +157,18 @@ def elegir_comprobante(on_elegir=None):
                     title="Adjuntar comprobante",
                     filters=[("Comprobantes", "*.png", "*.jpg", "*.jpeg", "*.pdf")],
                     on_selection=lambda sel: Clock.schedule_once(
-                        lambda dt: on_elegir(sel[0]) if (sel and on_elegir) else None
+                        lambda dt, s=sel: on_elegir(s[0]) if (s and on_elegir) else None,
+                        0,
                     ),
                 )
             except Exception as e:
                 Logger.warning(f"CENTS: error al abrir archivos en Android ({e})")
-                mostrar_aviso("No se pudo abrir el selector de archivos.", "error")
+                Clock.schedule_once(
+                    lambda dt: mostrar_aviso("No se pudo abrir el selector de archivos.", "error"),
+                    0,
+                )
 
-        _con_permisos_android(_abrir)
+        _con_permisos_android(_abrir, incluir_camara=False)
         return ""
 
     try:
