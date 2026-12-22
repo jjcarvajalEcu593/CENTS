@@ -10,7 +10,10 @@ if _dir_raiz not in sys.path:
 
 from kivy.logger import Logger
 from estado_app import estado
-
+from kivy.clock import Clock
+from kivy.logger import Logger
+from kivy.utils import platform
+from componentes.avisos import mostrar_aviso
 LIMITE_BYTES = 5 * 1024 * 1024
 
 
@@ -23,6 +26,22 @@ def _es_android():
     except Exception:
         return False
 
+def _con_permisos_android(accion):
+    """Pide permisos de lectura en Android (incluye Android 13+) y luego ejecuta `accion()`."""
+    try:
+        from android.permissions import request_permissions, Permission
+
+        permisos = [Permission.READ_EXTERNAL_STORAGE]
+        if hasattr(Permission, "READ_MEDIA_IMAGES"):
+            permisos.append(Permission.READ_MEDIA_IMAGES)
+
+        def _callback(permissions, grants):
+            Clock.schedule_once(lambda dt: accion())
+
+        request_permissions(permisos, _callback)
+    except Exception as e:
+        Logger.warning(f"CENTS: no se pudieron pedir permisos ({e})")
+        accion()
 
 def elegir_foto():
     """Pide una imagen PNG/JPG (máx. 5 MB) y la establece como foto de perfil."""
